@@ -204,3 +204,25 @@ def test_capture_permission_error_is_friendly(tmp_path):
 def test_capture_cli_refuses_without_lab(tmp_path):
     assert main(["capture", "--iface", "lo", "--duration", "1", "--out", str(tmp_path / "x.pcap")]) == 2
     assert main(["capture"]) == 2  # no --iface
+
+
+def test_interface_ranking_puts_real_adapters_first():
+    from pyhunter.capture import classify_interface, rank_interfaces
+
+    ifaces = [
+        {"name": "{A}", "description": "WAN Miniport (Network Monitor)", "ip": ""},
+        {"name": "{B}", "description": "Intel(R) Wi-Fi 6 AX201", "ip": "192.168.1.20"},
+        {"name": "{C}", "description": "Bluetooth Device (Personal Area Network)", "ip": "169.254.3.4"},
+        {"name": "{D}", "description": "Npcap Loopback Adapter", "ip": "127.0.0.1"},
+        {"name": "{E}", "description": "Ethernet", "ip": "169.254.9.9"},
+    ]
+    ranked = rank_interfaces(ifaces)
+    assert ranked[0]["description"].startswith("Intel") and ranked[0]["note"] == "recommended"
+    assert classify_interface(ifaces[0])[0] == 2 and classify_interface(ifaces[3])[0] == 1
+    assert classify_interface(ifaces[4])[0] == 2  # link-local address: not connected
+
+
+def test_empty_capture_on_virtual_adapter_gives_a_hint(tmp_path):
+    with pytest.raises(CaptureError, match="virtual adapter"):
+        capture("WAN Miniport (Network Monitor)", 5, tmp_path / "x.pcap", lab_confirmed=True,
+                sniffer=lambda **k: [])

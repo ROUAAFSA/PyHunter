@@ -36,6 +36,32 @@ def list_interfaces() -> list[dict]:
     return out
 
 
+_VIRTUAL = ("miniport", "bluetooth", "teredo", "6to4", "isatap", "kernel debug", "wi-fi direct",
+            "virtual wifi", "pseudo")
+
+
+def classify_interface(i: dict) -> tuple[int, str]:
+    """(rank, note): 0 = recommended, 1 = usable, 2 = virtual or disconnected (usually silent)."""
+    text = f"{i.get('name', '')} {i.get('description', '')}".lower()
+    ip = i.get("ip", "") or ""
+    if "loopback" in text or ip.startswith("127."):
+        return 1, "loopback: only traffic of this machine itself"
+    if any(k in text for k in _VIRTUAL):
+        return 2, "virtual adapter, usually carries no traffic"
+    if not ip or ip.startswith("169.254."):
+        return 2, "no IP address: not connected"
+    return 0, "recommended"
+
+
+def rank_interfaces(ifaces: list[dict]) -> list[dict]:
+    """Interfaces with a 'rank' and a 'note', best candidates first."""
+    out = []
+    for i in ifaces:
+        rank, note = classify_interface(i)
+        out.append({**i, "rank": rank, "note": note})
+    return sorted(out, key=lambda x: x["rank"])
+
+
 def capture(iface: str, duration: float, out: str | Path, max_packets: int = 100_000,
             bpf: str | None = None, lab_confirmed: bool = False,
             sniffer: Callable[..., list] | None = None) -> dict:
@@ -61,7 +87,12 @@ def capture(iface: str, duration: float, out: str | Path, max_packets: int = 100
     except (OSError, ValueError) as exc:
         raise CaptureError(f"cannot capture on '{iface}': {exc}. Try `pyhunter capture --list-interfaces`") from exc
     if len(packets) == 0:
-        raise CaptureError("no packets captured: check the interface name, the BPF filter and the traffic")
+        hint = ""
+        if classify_interface({"name": iface, "description": iface, "ip": "x"})[0] == 2:
+            hint = (" This looks like a virtual adapter that carries no traffic: choose your Wi-Fi or "
+                    "Ethernet adapter (see `pyhunter capture --list-interfaces`).")
+        raise CaptureError("no packets captured: check the interface name, the BPF filter, and that "
+                           f"traffic flows while recording (browse, ping, run your lab attack).{hint}")
     from scapy.all import wrpcap
 
     path = Path(out)

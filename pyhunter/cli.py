@@ -15,7 +15,7 @@ from .report import to_soar, write_report
 from .rules import load_rules
 from .schema import PyHunterError
 from .blindspots import find_blindspots
-from .capture import capture, list_interfaces
+from .capture import capture, list_interfaces, rank_interfaces
 from .coverage import build_matrix, write_layer
 from .scoring import evaluate, load_scenarios, tune_rule
 from .simulate import FILES, simulate
@@ -228,9 +228,10 @@ def cmd_coverage(a):
 
 def cmd_capture(a):
     if a.list_interfaces:
-        ifaces = list_interfaces()
+        ifaces = rank_interfaces(list_interfaces())
         _print_table("Network interfaces (use the Name or the Description with --iface)",
-                     ["Name", "Description", "IP"], [(i["name"], i["description"], i["ip"]) for i in ifaces])
+                     ["Name", "Description", "IP", "Note"],
+                     [(i["name"], i["description"], i["ip"], i["note"]) for i in ifaces])
         return 0
     if not a.iface:
         raise ValueError("--iface is required (use --list-interfaces to see the names)")
@@ -255,6 +256,9 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("vt-check", help="check that your VirusTotal API key (VT_API_KEY) works")
     s.add_argument("--cache", help="IOC cache file")
     s.set_defaults(func=cmd_vt_check)
+
+    s = sub.add_parser("about", help="show the PyHunter hunter and project info")
+    s.set_defaults(func=cmd_about)
 
     s = sub.add_parser("menu", help="guided interactive menu (also: run pyhunter with no arguments)")
     s.set_defaults(func=cmd_menu)
@@ -339,6 +343,13 @@ def cmd_vt_check(a):
     _say(("VirusTotal key works: lookup of example.com succeeded." if ok else
           f"VirusTotal lookup failed: {r['note']}"), "green" if ok else "red")
     return 0 if ok else 2
+
+
+def cmd_about(a):
+    from .ui import show_about
+
+    show_about()
+    return 0
 
 
 def cmd_menu(a):

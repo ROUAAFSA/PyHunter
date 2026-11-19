@@ -20,6 +20,7 @@ from rich.table import Table
 from rich.text import Text
 
 from . import __version__
+from .hunter_art import compact_art, full_art
 
 try:  # arrow-key menus when available and running in a real terminal
     import questionary
@@ -85,37 +86,34 @@ class Ui:
 
 
 # ------------------------------------------------------------------------------ helpers
-HUNTER = r"""
-       _____
-      /_____\
-   ___|_____|___
-  '-.__.---.__.-'
-      |(o)(o)|
-      |  <>  |
-      \ '--' /
-    .--'-..-'--.        ___
-   /  /|    |\  \----. /   \
-  /  / |    | \  \    |  O  |
- (__/  |____|  \__)    \___/
-       /    \            //
-      /_/  \_\          //
-"""
-
-
 def banner() -> None:
-    """Hunter on the left, logo on the right; narrow terminals get the logo only."""
+    """Hunter (half-size art) on the left, logo on the right; narrow terminals get the logo only."""
     art = Text(ART.strip("\n"), style="bold cyan")
     title = Text.assemble(art, "\n\n", (f"  {TAGLINE}", "bold white"), (f"      v{__version__}", "dim"))
-    hunter_width = max(len(line) for line in HUNTER.strip("\n").splitlines())
+    hunter = compact_art()
+    hunter_width = max(len(line) for line in hunter)
     logo_width = max(len(line) for line in ART.strip("\n").splitlines())
-    if console.width >= hunter_width + logo_width + 12:
+    if console.width >= hunter_width + logo_width + 14:
         grid = Table.grid(padding=(0, 3))
         grid.add_column(vertical="middle")
         grid.add_column(vertical="middle")
-        grid.add_row(Text(HUNTER.strip("\n"), style="bold yellow"), title)
+        grid.add_row(Text("\n".join(hunter), style="yellow"), title)
         console.print(Panel(grid, border_style="cyan", padding=(0, 2)))
     else:
         console.print(Panel(title, border_style="cyan", padding=(0, 2)))
+
+
+def show_about() -> None:
+    """Full-size hunter when the terminal is big enough, the half-size one otherwise."""
+    full = full_art()
+    big = console.width >= max(len(line) for line in full) + 6
+    lines = full if big else compact_art()
+    console.print(Panel(Text("\n".join(lines), style="yellow"), border_style="cyan",
+                        title=f"PyHunter v{__version__}", subtitle=TAGLINE, padding=(0, 2)))
+    console.print("Offline attack detection, incident reconstruction, and rules that measure their own blind spots.\n"
+                  "TEK-UP University, CyberOps project (ING-5-SSIR-S9-P3).")
+    if not big:
+        console.print("[dim]Make the terminal window wider (about 90 columns) to see the full-size hunter.[/dim]")
 
 
 def find_files(patterns: list[str], roots: list[Path] | None = None, max_depth: int = 3,
@@ -261,9 +259,16 @@ class Session:
         except Exception as exc:  # scapy/driver problems
             console.print(f"[red]Cannot list interfaces: {exc}[/red]")
             return
-        choices = [((i["description"] or i["name"]), f"{i['description'] or i['name']}  {i['ip']}".strip())
-                   for i in ifaces]
+        from .capture import rank_interfaces
+
+        ranked = rank_interfaces(ifaces)
+        choices = []
+        for i in ranked:
+            tag = "  <- recommended" if i["rank"] == 0 else f"  ({i['note']})"
+            choices.append(((i["description"] or i["name"]), f"{i['description'] or i['name']}  {i['ip']}{tag}".strip()))
         choices.append(("__type__", "Type an interface name..."))
+        console.print("[dim]Tip: pick your real Wi-Fi or Ethernet adapter, and generate traffic while it records "
+                      "(browse, ping, or run your lab attack).[/dim]")
         iface = self.ui.select("Interface to record", choices)
         if iface == "__type__":
             iface = self.ui.text("Interface name")
@@ -356,6 +361,9 @@ class Session:
         self.last_analysis = str(out / "analysis.json")
         console.print(f"\n[green]Done.[/green] Report: {out / 'report' / 'report.html'}")
 
+    def act_about(self) -> None:
+        show_about()
+
     def act_help(self) -> None:
         t = Table(title="Command line cheat sheet", show_lines=False)
         t.add_column("Command", style="bold cyan")
@@ -388,6 +396,7 @@ class Session:
             ("export", "Export alerts for the SOAR playbook", self.act_export),
             ("demo", "Run the full demo tour", self.act_demo),
             ("help", "Command line cheat sheet", self.act_help),
+            ("about", "About PyHunter (meet the hunter)", self.act_about),
         ]
         table = {k: fn for k, _, fn in actions}
         choices = [(k, label) for k, label, _ in actions] + [("quit", "Quit")]

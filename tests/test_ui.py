@@ -114,3 +114,30 @@ def test_find_files_skips_tool_folders(tmp_path):
     (tmp_path / "sub" / "c.pcap").write_bytes(b"x")
     names = {p.name for p in ui.find_files(["*.pcap"], [tmp_path])}
     assert names == {"a.pcap", "c.pcap"}
+
+
+def test_hunter_art_shrinks_and_keeps_its_shape():
+    from pyhunter.hunter_art import compact_art, full_art, shrink
+
+    full, small = full_art(), compact_art()
+    assert len(full) == 43 and max(map(len, full)) == 80
+    assert len(small) == 22 and max(map(len, small)) <= 40
+    assert any(ch not in " " for line in small for ch in line)
+    assert shrink(["@@", "@@"], 2, 2, gain=1.0) == ["@"]
+
+
+def test_banner_shows_hunter_only_on_wide_terminals(monkeypatch, capsys):
+    monkeypatch.setattr(ui.console, "_width", 140, raising=False)
+    monkeypatch.setattr(type(ui.console), "width", property(lambda self: 140))
+    ui.banner()
+    wide = capsys.readouterr().out
+    monkeypatch.setattr(type(ui.console), "width", property(lambda self: 70))
+    ui.banner()
+    narrow = capsys.readouterr().out
+    assert "%" in wide and "%" not in narrow  # the hunter art uses '%'; the logo does not
+    assert "detect" in wide and "detect" in narrow
+
+
+def test_about_screen_and_command(capsys):
+    assert main(["about"]) == 0
+    assert "TEK-UP" in capsys.readouterr().out
