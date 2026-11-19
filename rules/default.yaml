@@ -1,0 +1,129 @@
+# PyHunter default detection rules.
+# Each rule documents what it detects and its known blind spots (see 'blind_spots').
+
+- id: SCAN-001
+  title: TCP port scan
+  kind: port_scan
+  detector: distinct
+  event_type: tcp_syn
+  source: pcap
+  group_by: src_ip
+  distinct: dst_port
+  threshold: 20
+  window: 10s
+  severity: high
+  attack: T1046
+  kill_chain: reconnaissance
+  response: Block the source at the firewall and review exposed services on the target.
+  blind_spots: Slow scans below 2 distinct ports per second evade the 10s window.
+
+- id: BF-001
+  title: SSH brute force
+  kind: ssh_bruteforce
+  detector: count
+  event_type: auth_failure
+  source: auth.log
+  group_by: src_ip
+  threshold: 10
+  window: 60s
+  severity: high
+  attack: T1110
+  kill_chain: exploitation
+  response: Block the source IP, lock targeted accounts, enforce key-based authentication.
+  blind_spots: Low-and-slow attacks under 10 failures per minute evade this rule.
+
+- id: BF-002
+  title: RDP brute force (EVTX)
+  kind: rdp_bruteforce
+  detector: count
+  event_type: auth_failure
+  source: evtx
+  filter: {logon_type: 10}
+  group_by: src_ip
+  threshold: 10
+  window: 60s
+  severity: high
+  attack: T1110
+  kill_chain: exploitation
+  response: Block the source IP, enable account lockout and Network Level Authentication.
+  blind_spots: Slow attacks under 10 failed logons per minute; needs the Security log.
+
+- id: RDP-NET-001
+  title: RDP connection flood (PCAP)
+  kind: rdp_bruteforce
+  detector: count
+  event_type: tcp_syn
+  source: pcap
+  filter: {dst_port: 3389}
+  group_by: src_ip
+  threshold: 10
+  window: 60s
+  severity: medium
+  attack: T1110
+  kill_chain: exploitation
+  response: Rate-limit port 3389, restrict RDP to a VPN or a jump host.
+  blind_spots: Slow attacks; a single long-lived RDP session produces no SYN flood.
+
+- id: DNS-001
+  title: High-entropy DNS queries
+  kind: dns_tunnel
+  detector: count
+  event_type: dns_query
+  source: pcap
+  entropy: {min: 3.6, min_len: 16}
+  exclude_suffixes: [cloudfront.net, akamaiedge.net]   # CDN hostnames look random but are legitimate
+  group_by: src_ip
+  threshold: 5
+  window: 60s
+  severity: high
+  attack: T1071.004
+  kill_chain: command-and-control
+  response: Sinkhole the domain, isolate the querying host, inspect it for implants.
+  blind_spots: Slow tunnels under 5 queries per minute; CDN hostnames can raise entropy.
+
+- id: COMP-001
+  title: Successful login after brute force
+  kind: compromise
+  detector: success_after
+  after_rules: [BF-001, BF-002]
+  lookback: 1h
+  severity: critical
+  attack: T1078
+  kill_chain: exploitation
+  response: Treat the account as compromised; isolate the host, reset credentials, collect forensics.
+  blind_spots: Depends on BF-001 or BF-002 firing first; a missed brute force hides the compromise.
+
+- id: DGA-001
+  title: Algorithmically generated domains (DGA)
+  kind: dga
+  detector: count
+  event_type: dns_query
+  source: pcap
+  ngram: {max_score: -5.3, min_len: 10}      # second-level label looks random (bigram model)
+  exclude_suffixes: []                        # allowlist: legitimate domains whose name looks random
+  group_by: src_ip
+  threshold: 5
+  window: 120s
+  severity: high
+  attack: T1568.002
+  kill_chain: command-and-control
+  response: Block the generated domains at the resolver, isolate the host, look for malware.
+  blind_spots: Slow DGA below 5 domains per 2 minutes; dictionary-based DGAs look natural; short names.
+
+- id: BEACON-001
+  title: Regular beaconing to an external host
+  kind: beaconing
+  detector: beacon
+  event_type: tcp_syn
+  source: pcap
+  group_by: [src_ip, dst_ip, dst_port]
+  dst_scope: external
+  exclude_dst: [203.0.113.99]                 # allowlist: corporate chat keep-alive
+  threshold: 8                                # minimum number of connections
+  max_cv: 0.25                                # max variation of the interval (std / mean)
+  interval: {min: 5s, max: 600s}
+  severity: high
+  attack: T1071.001
+  kill_chain: command-and-control
+  response: Block the destination, isolate the host, capture memory and look for the implant.
+  blind_spots: Beacons with jitter above about 40 percent; intervals outside 5s-600s; allowlisted destinations.

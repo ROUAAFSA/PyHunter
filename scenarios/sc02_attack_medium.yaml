@@ -1,0 +1,14 @@
+# Moderate attacker: borderline for the default thresholds.
+id: SC-02-attack-medium
+seed: 22
+stealth: medium
+steps:
+  - {type: port_scan, ports: 1-300}
+  - {type: ssh_bruteforce, attempts: 40}
+  - {type: ssh_success, user: admin}
+  - {type: rdp_bruteforce, attempts: 40}
+  - {type: rdp_success, user: administrator}
+  - {type: dns_tunnel, queries: 40}
+  - {type: dga, queries: 40}
+  - {type: beacon, count: 20}
+background: {users_mistyping: 6, windows_logons: 8, normal_dns: 120, cdn_noise: 6, web_traffic: 150, cron_noise: 20, keepalive: 2}

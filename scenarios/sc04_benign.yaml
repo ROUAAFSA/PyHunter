@@ -1,0 +1,5 @@
+# No attack: measures false positives (typos, normal logons, CDN names, web traffic).
+id: SC-04-benign
+seed: 44
+duration: 3600
+background: {users_mistyping: 12, windows_logons: 20, normal_dns: 300, cdn_noise: 15, web_traffic: 400, cron_noise: 40, keepalive: 3}
