@@ -10,7 +10,7 @@ from pathlib import Path
 
 from . import __version__
 from .analyze import analyze
-from .enrich import Enricher
+from .enrich import Enricher, default_cache_path
 from .report import to_soar, write_report
 from .rules import load_rules
 from .schema import PyHunterError
@@ -94,6 +94,10 @@ def cmd_simulate(a):
 
 def cmd_analyze(a):
     enr = None if a.no_enrich else Enricher(a.cache, offline=a.offline)
+    if enr and not enr.offline and not enr.api_key:
+        print("warning: VT_API_KEY is not set, so IOCs will not be enriched online "
+              "(see the README, section IOC enrichment). Use --offline or --no-enrich to silence this.",
+              file=sys.stderr)
     res = analyze(a.pcap, a.log or [], a.rules, a.year, enr)
     d = res.to_dict()
     if a.out:
@@ -224,11 +228,14 @@ def cmd_coverage(a):
 
 def cmd_capture(a):
     if a.list_interfaces:
-        for name in list_interfaces():
-            print(name)
+        ifaces = list_interfaces()
+        _print_table("Network interfaces (use the Name or the Description with --iface)",
+                     ["Name", "Description", "IP"], [(i["name"], i["description"], i["ip"]) for i in ifaces])
         return 0
     if not a.iface:
         raise ValueError("--iface is required (use --list-interfaces to see the names)")
+    if a.iface in ("eth0", "wlan0") and sys.platform == "win32":
+        _say("Note: eth0 and wlan0 are Linux names. On Windows, run: python -m pyhunter capture --list-interfaces", "yellow")
     out = a.out or f"capture_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pcap"
     _say(f"Capturing on {a.iface} for up to {a.duration:g}s or {a.max_packets} packets. "
          "Only record traffic of your own isolated lab.", "yellow")
@@ -244,6 +251,13 @@ def build_parser() -> argparse.ArgumentParser:
                                 "and measure the quality of your own detection rules.")
     p.add_argument("--version", action="version", version=f"pyhunter {__version__}")
     sub = p.add_subparsers(dest="command", required=True)
+
+    s = sub.add_parser("vt-check", help="check that your VirusTotal API key (VT_API_KEY) works")
+    s.add_argument("--cache", help="IOC cache file")
+    s.set_defaults(func=cmd_vt_check)
+
+    s = sub.add_parser("menu", help="guided interactive menu (also: run pyhunter with no arguments)")
+    s.set_defaults(func=cmd_menu)
 
     s = sub.add_parser("simulate", help="generate a labeled PCAP, auth.log, EVTX export and ground truth")
     s.add_argument("scenario")
@@ -314,7 +328,33 @@ def build_parser() -> argparse.ArgumentParser:
     return p
 
 
+def cmd_vt_check(a):
+    enr = Enricher(a.cache, min_interval=0)
+    if not enr.api_key:
+        _say("VT_API_KEY is not set. PowerShell:  $env:VT_API_KEY = \"your-key\"   "
+             "(this terminal only)   or   setx VT_API_KEY \"your-key\"   (permanent, open a new terminal)", "red")
+        return 2
+    r = enr.lookup("domain", "example.com")
+    ok = r["status"] in ("enriched", "unknown_to_vt")
+    _say(("VirusTotal key works: lookup of example.com succeeded." if ok else
+          f"VirusTotal lookup failed: {r['note']}"), "green" if ok else "red")
+    return 0 if ok else 2
+
+
+def cmd_menu(a):
+    from .ui import interactive
+
+    return interactive()
+
+
 def main(argv: list[str] | None = None) -> int:
+    if argv is None:
+        argv = sys.argv[1:]
+    if not argv:  # `pyhunter` alone: guided menu in a terminal, help otherwise (pipes, scripts)
+        if sys.stdin.isatty() and sys.stdout.isatty():
+            return cmd_menu(None)
+        build_parser().print_help()
+        return 0
     args = build_parser().parse_args(argv)
     try:
         return args.func(args)

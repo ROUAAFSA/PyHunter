@@ -75,3 +75,56 @@ def test_malformed_log_lines_do_not_stop_analysis(tmp_path):
     log = tmp_path / "auth.log"
     log.write_text("garbage line\nNov 24 10:00:01 h sshd[1]: Failed password for root from 10.0.0.5 port 22 ssh2\n")
     assert main(["analyze", "--log", str(log), "--year", "2026", "--no-enrich"]) == 0
+
+
+def _http_error(code):
+    import urllib.error
+    return urllib.error.HTTPError("https://x", code, "err", {}, None)
+
+
+def test_enrich_unknown_ioc_is_not_an_error(tmp_path):
+    from pyhunter.enrich import NotFoundError
+
+    def nf(kind, value):
+        raise NotFoundError(value)
+
+    r = Enricher(tmp_path / "c.json", fetcher=nf).lookup("domain", "never-seen.example")
+    assert r["status"] == "unknown_to_vt" and r["malicious"] == 0
+
+
+def test_enrich_rate_limit_and_bad_key_do_not_retry_or_crash(tmp_path):
+    calls = []
+
+    def limited(kind, value):
+        calls.append(value)
+        raise _http_error(429)
+
+    r = Enricher(tmp_path / "c.json", fetcher=limited, retries=3).lookup("domain", "a.example")
+    assert r["status"] == "not_enriched" and "rate limit" in r["note"] and len(calls) == 1
+    r = Enricher(tmp_path / "d.json", fetcher=lambda k, v: (_ for _ in ()).throw(_http_error(401))).lookup("domain", "b.example")
+    assert "API key" in r["note"]
+
+
+def test_enrich_throttles_real_requests(tmp_path, monkeypatch):
+    import pyhunter.enrich as en
+
+    slept = []
+    monkeypatch.setattr(en.time, "sleep", lambda s: slept.append(s))
+    e = Enricher(tmp_path / "c.json", fetcher=lambda k, v: {"malicious": 0, "suspicious": 0, "harmless": 1},
+                 min_interval=15)
+    e.lookup("domain", "one.example")
+    e.lookup("domain", "two.example")
+    assert slept and slept[-1] > 14  # second request waits about 15 s
+
+
+def test_vt_check_without_key(monkeypatch, tmp_path):
+    monkeypatch.delenv("VT_API_KEY", raising=False)
+    assert main(["vt-check", "--cache", str(tmp_path / "c.json")]) == 2
+
+
+def test_analyze_warns_when_key_missing(monkeypatch, tmp_path, capsys):
+    monkeypatch.delenv("VT_API_KEY", raising=False)
+    log = tmp_path / "auth.log"
+    log.write_text("Nov 24 10:00:01 h sshd[1]: Failed password for root from 10.0.0.5 port 22 ssh2\n")
+    main(["analyze", "--log", str(log), "--year", "2026", "--cache", str(tmp_path / "c.json")])
+    assert "VT_API_KEY is not set" in capsys.readouterr().err

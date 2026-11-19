@@ -18,6 +18,24 @@ pip install -e .                                       # optional: gives the `py
 
 Without the editable install, use `python -m pyhunter ...` from the repo root.
 
+Windows: use PowerShell or Windows Terminal (so the tables display correctly), and `python` instead of
+`python3`. To record traffic you also need Npcap and an Administrator shell.
+
+## Quick start: the guided menu
+
+After `pip install -e .`, just type:
+
+```
+pyhunter
+```
+
+You get the banner and an arrow-key menu (Up/Down, Enter): analyze evidence, capture your lab
+traffic, simulate an attack, test rules, find blind spots, tune a rule, ATT&CK coverage, reports,
+SOAR export, and a full demo tour. Each action asks simple questions, finds your PCAP and log
+files for you, then prints the **equivalent command** before running it, so you learn the CLI as
+you go. Piped or scripted use (no terminal) prints the normal help instead. `pyhunter menu` opens
+the menu explicitly. Without the editable install, use `python -m pyhunter`.
+
 ## Commands
 
 | Command | What it does |
@@ -30,11 +48,12 @@ Without the editable install, use `python -m pyhunter ...` from the repo root.
 | `tune --rule ID --scenarios DIR [--thresholds 3,5,10] [--windows 60,300] [--max-cvs 0.1,0.25]` | Sweeps threshold and window (or max variation for the beacon rule); shows recall versus false positives; recommends a setting. |
 | `blindspots [--rule ID]` | Simulates the same attack at decreasing speed (or rising jitter) and reports the stealthiest attack each rule still catches, next to the math limit. |
 | `coverage [--scenarios DIR] [--navigator layer.json]` | ATT&CK coverage matrix (covered, partial, gap) with measured recall; optional ATT&CK Navigator layer. |
+| `vt-check` | Checks that your VirusTotal key (`VT_API_KEY`) works. |
 | `capture --iface NAME --duration 60 --lab [--filter BPF] [--out F]` | Records packets to a PCAP (bounded, like tcpdump or Wireshark), then you run `analyze` on the file. `--list-interfaces` shows the names. |
 
 Exit codes: `0` no findings, `1` findings of severity high or critical, `2` usage or input error.
 
-Run the whole defense story with `./demo.sh`.
+Run the whole defense story with `./demo.sh` (Linux/macOS) or `.\demo.ps1` (Windows PowerShell).
 
 ## Detections (rules/default.yaml)
 
@@ -73,12 +92,27 @@ finds that attacks slower than about 9 attempts per minute escape (the math limi
 `(threshold - 1) / window`), then `tune` shows which threshold and window close the gap without
 false positives. `coverage` lists which ATT&CK techniques the rule set covers and which it does not.
 
-## IOC enrichment
+## IOC enrichment (VirusTotal)
 
-VirusTotal API v3 for public IPs and domains (private addresses are never sent). Set `VT_API_KEY`
-in the environment. Results are cached in `~/.pyhunter/vt_cache.json` (override with `--cache` or
-`PYHUNTER_CACHE`). `--offline` uses the cache only and never fails; a network error falls back to the
-cache; otherwise the IOC is marked `not_enriched`. Use `--no-enrich` to skip it.
+PyHunter looks up attacker IPs and queried domains on VirusTotal (private addresses are never sent).
+
+1. Create a free account at virustotal.com, open your profile, and copy your **API key**. The free
+   (public) key allows 4 requests per minute and 500 per day, and must not be used commercially.
+   PyHunter waits 15 s between requests to respect the 4 per minute limit.
+2. Give the key to PyHunter through an environment variable. Never put it in a file you commit.
+   - PowerShell, this terminal only: `$env:VT_API_KEY = "your-key"`
+   - PowerShell, permanent (open a new terminal after): `setx VT_API_KEY "your-key"`
+   - Linux/macOS: `export VT_API_KEY="your-key"`
+3. Test it: `pyhunter vt-check`.
+
+Results are cached in `~/.pyhunter/vt_cache.json` (override with `--cache` or `PYHUNTER_CACHE`).
+`--offline` uses the cache only and never fails; a network error, an invalid key or an exceeded quota
+falls back to the cache; otherwise the IOC is marked `not_enriched`. An IOC unknown to VirusTotal is
+reported as `unknown_to_vt`. Use `--no-enrich` to skip enrichment. Pre-warm the cache before a demo
+so it works without internet.
+
+Keep the key out of GitHub: `.env` and `*.key` are in `.gitignore`. If a key is ever pushed, revoke
+it in your VirusTotal profile and create a new one.
 
 ## Scenarios
 
@@ -95,7 +129,7 @@ recall = detected labels / all labels.
 ## Tests
 
 ```bash
-python -m pytest -q                    # 49 tests
+python -m pytest -q                    # 56 tests
 python -m pytest --cov=pyhunter        # about 89% line coverage
 ```
 

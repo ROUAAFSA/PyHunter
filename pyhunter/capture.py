@@ -23,10 +23,17 @@ class CaptureError(PyHunterError):
     pass
 
 
-def list_interfaces() -> list[str]:
-    from scapy.all import get_if_list
+def list_interfaces() -> list[dict]:
+    """Interfaces as {name, description, ip}. On Windows the name looks like \\Device\\NPF_{GUID};
+    scapy also accepts the friendly description, which is easier to type."""
+    from scapy.all import conf
 
-    return list(get_if_list())
+    out = []
+    for iface in conf.ifaces.values():
+        out.append({"name": str(getattr(iface, "name", "")),
+                    "description": str(getattr(iface, "description", "") or ""),
+                    "ip": str(getattr(iface, "ip", "") or "")})
+    return out
 
 
 def capture(iface: str, duration: float, out: str | Path, max_packets: int = 100_000,

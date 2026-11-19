@@ -23,10 +23,19 @@ def default_cache_path() -> Path:
     return Path(os.environ.get("PYHUNTER_CACHE", Path.home() / ".pyhunter" / "vt_cache.json"))
 
 
+class NotFoundError(Exception):
+    """VirusTotal has never seen this IOC (HTTP 404): not an error, not malicious either."""
+
+
 def _vt_fetch(kind: str, value: str, api_key: str, timeout: float) -> dict:
     req = urllib.request.Request(VT_URL.format(kind=kind, value=value), headers={"x-apikey": api_key})
-    with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310 (fixed https host)
-        body = json.load(resp)
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310 (fixed https host)
+            body = json.load(resp)
+    except urllib.error.HTTPError as exc:
+        if exc.code == 404:
+            raise NotFoundError(value) from exc
+        raise
     stats = body["data"]["attributes"]["last_analysis_stats"]
     return {"malicious": int(stats.get("malicious", 0)), "suspicious": int(stats.get("suspicious", 0)),
             "harmless": int(stats.get("harmless", 0))}
@@ -35,12 +44,15 @@ def _vt_fetch(kind: str, value: str, api_key: str, timeout: float) -> dict:
 class Enricher:
     def __init__(self, cache_path: str | Path | None = None, offline: bool = False,
                  api_key: str | None = None, fetcher: Callable[[str, str], dict] | None = None,
-                 timeout: float = 10.0, retries: int = 1):
+                 timeout: float = 10.0, retries: int = 1, min_interval: float | None = None):
         self.cache_path = Path(cache_path) if cache_path else default_cache_path()
         self.offline = offline
         self.api_key = api_key if api_key is not None else os.environ.get("VT_API_KEY")
         self.timeout, self.retries = timeout, retries
         self._fetcher = fetcher
+        # The free VirusTotal key allows 4 requests per minute: one request every 15 s.
+        self.min_interval = (15.0 if fetcher is None else 0.0) if min_interval is None else min_interval
+        self._last_call = 0.0
         self.cache: dict = {}
         if self.cache_path.exists():
             try:
@@ -55,7 +67,14 @@ class Enricher:
         except OSError:
             pass
 
+    def _throttle(self) -> None:
+        wait = self._last_call + self.min_interval - time.monotonic()
+        if wait > 0:
+            time.sleep(wait)
+        self._last_call = time.monotonic()
+
     def _fetch(self, kind: str, value: str) -> dict:
+        self._throttle()
         if self._fetcher:
             return self._fetcher(kind, value)
         if not self.api_key:
@@ -86,6 +105,21 @@ class Enricher:
                     res.update(status="enriched", malicious=stats["malicious"],
                                suspicious=stats["suspicious"])
                     return res
+                except NotFoundError:
+                    self.cache[key] = {"malicious": 0, "suspicious": 0, "harmless": 0,
+                                       "fetched_at": int(time.time()), "unknown": True}
+                    self._save()
+                    res.update(status="unknown_to_vt", malicious=0, suspicious=0,
+                               note="VirusTotal has no report for this IOC")
+                    return res
+                except urllib.error.HTTPError as exc:
+                    if exc.code in (401, 403):
+                        last_err = "invalid or unauthorized API key"
+                        break
+                    if exc.code == 429:
+                        last_err = "rate limit or daily quota exceeded (free key: 4/min, 500/day)"
+                        break
+                    last_err = f"HTTP {exc.code}"
                 except (urllib.error.URLError, OSError, RuntimeError, KeyError, ValueError) as exc:
                     last_err = str(exc)
             res["note"] = f"lookup failed ({last_err})"

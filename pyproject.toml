@@ -3,7 +3,7 @@ name = "pyhunter"
 version = "0.1.0"
 description = "Offline attack detection, incident reconstruction and detection-rule validation"
 requires-python = ">=3.11"
-dependencies = ["scapy>=2.5", "PyYAML>=6", "python-evtx>=0.8", "rich>=13"]
+dependencies = ["scapy>=2.5", "PyYAML>=6", "python-evtx>=0.8", "rich>=13", "questionary>=2"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
