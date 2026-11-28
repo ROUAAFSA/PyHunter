@@ -74,6 +74,7 @@ def test_simulate_then_analyze_flow_creates_report(workdir, capsys):
         True,                        # analyze these files now?
         "skip",                      # enrichment
         None,                        # auth.log year: default
+        None,                        # auth.log timezone: default (UTC)
         True,                        # create the HTML report?
         "quit",
     ]

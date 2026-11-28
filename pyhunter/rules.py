@@ -11,8 +11,10 @@ exclude_dst (destination allowlist), dst_scope: external (skip RFC1918 destinati
 """
 from __future__ import annotations
 
+import difflib
 import ipaddress
 import math
+import re
 import statistics
 from collections import Counter, deque
 from datetime import timedelta
@@ -25,6 +27,41 @@ from .schema import SEVERITIES, Alert, Event, RuleError, parse_duration
 
 REQUIRED = ("id", "title", "kind", "detector", "severity", "attack")
 DETECTORS = ("count", "distinct", "success_after", "beacon")
+OPTIONAL = ("event_type", "source", "filter", "entropy", "ngram", "exclude_suffixes", "exclude_dst",
+            "dst_scope", "group_by", "distinct", "threshold", "window", "max_cv", "interval", "kill_chain",
+            "response", "blind_spots", "after_rules", "lookback", "min_value_len",
+            "description", "references", "author", "tags")  # the last four are free documentation fields
+ALLOWED = set(REQUIRED) | set(OPTIONAL)
+ATTACK_ID = re.compile(r"T\d{4}(\.\d{3})?")
+KILL_CHAIN = ("reconnaissance", "weaponization", "delivery", "exploitation", "installation",
+              "command-and-control", "actions-on-objectives")
+
+# Rules written like the course sheet (French keys, `condition: echecs_auth >= 10`) are accepted too.
+FR_KEYS = {"titre": "title", "seuil": "threshold", "fenetre": "window", "severite": "severity",
+           "sévérité": "severity", "fenêtre": "window"}
+FR_SEVERITY = {"basse": "low", "faible": "low", "moyenne": "medium", "haute": "high", "critique": "critical"}
+FR_METRICS = {"echecs_auth": "auth_failure", "succes_auth": "auth_success"}
+
+
+def normalize_rule(r: dict) -> dict:
+    """Map the French / condition style of the course sheet onto the engine's keys (other rules unchanged)."""
+    if not isinstance(r, dict):
+        return r
+    out = {FR_KEYS.get(k, k): v for k, v in r.items()}
+    if isinstance(out.get("severity"), str):
+        out["severity"] = FR_SEVERITY.get(out["severity"].lower(), out["severity"])
+    cond = out.pop("condition", None)
+    if cond is not None:
+        m = re.fullmatch(r"\s*(\w+)\s*>=\s*(\d+)\s*", str(cond))
+        if not m:
+            raise RuleError(f"rule {out.get('id', '?')}: condition must look like 'echecs_auth >= 10', got {cond!r}")
+        out.setdefault("threshold", int(m.group(2)))
+        out.setdefault("detector", "count")
+        if m.group(1) in FR_METRICS:
+            out.setdefault("event_type", FR_METRICS[m.group(1)])
+    if "id" in out:
+        out.setdefault("kind", str(out["id"]).lower())
+    return out
 
 
 def default_rules_dir() -> Path:
@@ -36,7 +73,8 @@ def load_rules(path: str | Path | None = None) -> list[dict]:
     p = Path(path) if path else default_rules_dir()
     files = sorted(p.glob("*.yaml")) + sorted(p.glob("*.yml")) if p.is_dir() else [p]
     if not files or not all(f.exists() for f in files):
-        raise RuleError(f"no rule file found at {p}")
+        hint = " (default rules live next to the package: use `pip install -e .` or pass --rules)" if not path else ""
+        raise RuleError(f"no rule file found at {p}{hint}")
     rules: list[dict] = []
     for f in files:
         try:
@@ -45,13 +83,17 @@ def load_rules(path: str | Path | None = None) -> list[dict]:
             raise RuleError(f"invalid YAML in {f}: {exc}") from exc
         if not isinstance(data, list):
             raise RuleError(f"{f}: a rule file must be a YAML list of rules")
-        rules.extend(data)
+        rules.extend(normalize_rule(r) for r in data)
     seen = set()
     for r in rules:
         validate_rule(r)
         if r["id"] in seen:
             raise RuleError(f"duplicate rule id {r['id']}")
         seen.add(r["id"])
+    for r in rules:
+        for ref in r.get("after_rules", []):
+            if ref not in seen:
+                raise RuleError(f"rule {r['id']}: after_rules refers to unknown rule {ref!r}")
     return rules
 
 
@@ -61,6 +103,43 @@ def validate_rule(r: dict) -> None:
     for key in REQUIRED:
         if key not in r:
             raise RuleError(f"rule {r.get('id', '?')}: missing field '{key}'")
+    unknown = sorted(set(r) - ALLOWED)
+    if unknown:
+        hints = [f"{k!r} (did you mean {difflib.get_close_matches(k, ALLOWED, 1)[0]!r}?)"
+                 if difflib.get_close_matches(k, ALLOWED, 1) else repr(k) for k in unknown]
+        raise RuleError(f"rule {r['id']}: unknown field(s) {', '.join(hints)}")
+    if not isinstance(r["id"], str) or not r["id"].strip():
+        raise RuleError("rule id must be a non-empty string")
+    if not ATTACK_ID.fullmatch(str(r["attack"])):
+        raise RuleError(f"rule {r['id']}: attack must look like T1110 or T1071.004, got {r['attack']!r}")
+    if r.get("kill_chain") and r["kill_chain"] not in KILL_CHAIN:
+        raise RuleError(f"rule {r['id']}: kill_chain must be one of {', '.join(KILL_CHAIN)}")
+    if "threshold" in r and (isinstance(r["threshold"], bool) or not isinstance(r["threshold"], int)
+                             or r["threshold"] < 1):
+        raise RuleError(f"rule {r['id']}: threshold must be a positive integer, got {r['threshold']!r}")
+    if "max_cv" in r and (isinstance(r["max_cv"], bool) or not isinstance(r["max_cv"], (int, float))
+                          or not 0 < r["max_cv"] <= 2):
+        raise RuleError(f"rule {r['id']}: max_cv must be a number between 0 and 2")
+    if "filter" in r and not isinstance(r["filter"], dict):
+        raise RuleError(f"rule {r['id']}: filter must be a mapping {{field: value}}")
+    for k, v in r.get("filter", {}).items() if isinstance(r.get("filter"), dict) else []:
+        if v is None or (isinstance(v, list) and None in v):
+            raise RuleError(f"rule {r['id']}: filter {k!r} contains a null; YAML reads a bare NULL/null/~ as null, "
+                            f"write it in quotes, e.g. \"NULL\"")
+    for key in ("exclude_suffixes", "exclude_dst", "after_rules"):
+        if key in r and not (isinstance(r[key], list) and all(isinstance(x, str) for x in r[key])):
+            raise RuleError(f"rule {r['id']}: {key} must be a list of strings")
+    if r.get("dst_scope") not in (None, "external"):
+        raise RuleError(f"rule {r['id']}: dst_scope can only be 'external'")
+    if "entropy" in r and not (isinstance(r["entropy"], dict) and "min" in r["entropy"]):
+        raise RuleError(f"rule {r['id']}: entropy needs {{min: N}}")
+    if "ngram" in r and not (isinstance(r["ngram"], dict) and "max_score" in r["ngram"]):
+        raise RuleError(f"rule {r['id']}: ngram needs {{max_score: N}}")
+    if "lookback" in r:
+        try:
+            parse_duration(r["lookback"])
+        except ValueError as exc:
+            raise RuleError(f"rule {r['id']}: {exc}") from exc
     if r["detector"] not in DETECTORS:
         raise RuleError(f"rule {r['id']}: unknown detector '{r['detector']}'")
     if r["severity"] not in SEVERITIES:
@@ -74,7 +153,7 @@ def validate_rule(r: dict) -> None:
         try:
             parse_duration(r["window"])
         except ValueError as exc:
-            raise RuleError(f"rule {r['id']}: {exc}") from exc
+            raise RuleError(f"rule {r['id']}: window: {exc}") from exc
     if r["detector"] == "beacon":
         for key in ("event_type", "threshold", "max_cv", "interval"):
             if key not in r:
@@ -107,7 +186,17 @@ def _sources(rule: dict) -> set[str] | None:
 
 
 _INTERNAL = [ipaddress.ip_network(n) for n in
-             ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "127.0.0.0/8", "169.254.0.0/16")]
+             ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "127.0.0.0/8", "169.254.0.0/16",
+              "::1/128", "fc00::/7", "fe80::/10")]
+
+
+def _matches(e: Event, flt: dict) -> bool:
+    """filter {field: value} or {field: [v1, v2]} (any of)."""
+    for k, v in flt.items():
+        got = getattr(e, k, None)
+        if (got not in v) if isinstance(v, (list, tuple, set)) else (got != v):
+            return False
+    return True
 
 
 def _is_internal(ip: str | None) -> bool:
@@ -131,11 +220,13 @@ def _select(events: list[Event], rule: dict) -> list[Event]:
             continue
         if sources and e.source not in sources:
             continue
-        if any(getattr(e, k, None) != v for k, v in rule.get("filter", {}).items()):
+        if not _matches(e, rule.get("filter", {})):
             continue
         if e.dst_ip in excl_dst or (external_only and _is_internal(e.dst_ip)):
             continue
         name = (e.value or "").lower()
+        if "min_value_len" in rule and len(name) < int(rule["min_value_len"]):
+            continue
         if suffixes and any(name == x or name.endswith("." + x) for x in suffixes):
             continue
         if ent:
@@ -151,6 +242,10 @@ def _select(events: list[Event], rule: dict) -> list[Event]:
     return out
 
 
+def _label(field: str) -> str:
+    return {"value": "names", "dst_port": "destination ports", "dst_ip": "destination hosts"}.get(field, f"{field} values")
+
+
 def _make_alert(rule: dict, src: str, evs: list[Event], values: set | None) -> Alert:
     window = parse_duration(rule["window"])
     dst = Counter(e.dst_ip for e in evs if e.dst_ip)
@@ -163,7 +258,7 @@ def _make_alert(rule: dict, src: str, evs: list[Event], values: set | None) -> A
     )
     if rule["detector"] == "distinct":
         a.count = len(values or ())
-        a.description = (f"{src} contacted {a.count} distinct {rule['distinct']} values "
+        a.description = (f"{src} contacted {a.count} distinct {_label(rule['distinct'])} "
                          f"({rule['event_type']}) within {int(window)}s"
                          + (f" against {target}" if target else ""))
     else:
@@ -227,7 +322,7 @@ def _windowed(events: list[Event], rule: dict) -> list[Alert]:
 
 def _redescribe(a: Alert, rule: dict, window: float) -> str:
     if rule["detector"] == "distinct":
-        return (f"{a.src_ip} contacted {a.count} distinct {rule['distinct']} values "
+        return (f"{a.src_ip} contacted {a.count} distinct {_label(rule['distinct'])} "
                 f"({rule['event_type']}) within {int(window)}s windows"
                 + (f" against {a.target}" if a.target else ""))
     return f"{a.count} {rule['event_type']} events from {a.src_ip} within {int(window)}s windows"
@@ -242,7 +337,7 @@ def _success_after(events: list[Event], rule: dict, prior_alerts: list[Alert]) -
     for e in sorted(events, key=lambda x: x.ts):
         if e.event_type != "auth_success" or (sources and e.source not in sources):
             continue
-        if any(getattr(e, k, None) != v for k, v in rule.get("filter", {}).items()):
+        if not _matches(e, rule.get("filter", {})):
             continue
         cands = [a for a in prior
                  if a.src_ip == e.src_ip and a.end <= e.ts <= a.end + timedelta(seconds=lookback)]

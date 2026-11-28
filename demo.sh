@@ -9,10 +9,10 @@ python -m pyhunter simulate scenarios/sc01_full_attack_low.yaml --out "$OUT/low"
 
 step "2. Analyze: one incident timeline with evidence, Kill Chain, ATT&CK, NIST"
 python -m pyhunter analyze --pcap "$OUT/low/capture.pcap" --log "$OUT/low/auth.log" \
-  --log "$OUT/low/security.xml" --year 2026 --offline --out "$OUT/analysis.json"
+  --log "$OUT/low/security.xml" --year 2026 --offline --cache samples/vt_cache_demo.json --out "$OUT/analysis.json"
 
 step "3. Write the HTML and JSON report, and the SOAR export"
-python -m pyhunter report --input "$OUT/analysis.json" --out "$OUT/report"
+python -m pyhunter report --input "$OUT/analysis.json" --out "$OUT/report" --scenarios scenarios
 python -m pyhunter export --input "$OUT/analysis.json" --format soar --out "$OUT/soar_alerts.json"
 
 step "4. Break it: score every rule on low, medium and high stealth attackers + a benign day"

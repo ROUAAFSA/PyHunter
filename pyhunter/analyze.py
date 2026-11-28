@@ -40,7 +40,7 @@ class Analysis:
         }
 
 
-def load_events(pcap: str | Path | None, logs: list[str | Path], year: int | None = None):
+def load_events(pcap: str | Path | None, logs: list[str | Path], year: int | None = None, tz=None):
     """Parse every input; returns (events, inputs) where inputs carry SHA-256 and parse stats."""
     if not pcap and not logs:
         raise ParseError("give at least one input: --pcap and/or --log")
@@ -53,7 +53,7 @@ def load_events(pcap: str | Path | None, logs: list[str | Path], year: int | Non
         if is_evtx(lg):
             jobs.append(("evtx", Path(lg), lambda p: parse_evtx(p)))
         else:
-            jobs.append(("auth.log", Path(lg), lambda p: parse_authlog(p, year)))
+            jobs.append(("auth.log", Path(lg), lambda p: parse_authlog(p, year, tz)))
     for kind, path, fn in jobs:
         evs, stats = fn(path)
         events.extend(evs)
@@ -63,8 +63,8 @@ def load_events(pcap: str | Path | None, logs: list[str | Path], year: int | Non
 
 
 def analyze(pcap=None, logs=(), rules: list[dict] | str | Path | None = None, year: int | None = None,
-            enricher: Enricher | None = None) -> Analysis:
-    events, inputs = load_events(pcap, list(logs), year)
+            enricher: Enricher | None = None, tz=None) -> Analysis:
+    events, inputs = load_events(pcap, list(logs), year, tz)
     rule_list = rules if isinstance(rules, list) else load_rules(rules)
     alerts = run_rules(events, rule_list)
     enrichment = enrich_alerts(alerts, enricher) if enricher else []

@@ -6,6 +6,7 @@ list of steps ordered by time, mapped to Kill Chain, ATT&CK and NIST SP 800-61r2
 """
 from __future__ import annotations
 
+from .response import build_plan
 from .schema import Alert, to_iso
 
 KILL_CHAIN = ["reconnaissance", "weaponization", "delivery", "exploitation",
@@ -43,8 +44,8 @@ def reconstruct(alerts: list[Alert]) -> list[dict]:
         group.sort(key=lambda a: (a.start, a.rule_id))
         attacker = group[0].src_ip
         victims = sorted(
-            {a.target for a in group if a.target and a.target != attacker and a.kind != "dns_tunnel"}
-            | {a.src_ip for a in group if a.kind == "dns_tunnel" and a.src_ip != attacker})
+            {a.target for a in group if a.target and a.target != attacker and not a.kind.startswith("dns")}
+            | {a.src_ip for a in group if a.kind.startswith("dns") and a.src_ip != attacker})
         steps = []
         for a in group:
             steps.append({
@@ -62,5 +63,6 @@ def reconstruct(alerts: list[Alert]) -> list[dict]:
             "start": steps[0]["time"], "end": to_iso(max(a.end for a in group)),
             "severity": sev, "kill_chain_stages": stages,
             "complete_chain": len(stages) >= 3, "steps": steps, "narrative": narrative,
-            "recommended_actions": list(dict.fromkeys(a.response for a in group if a.response))})
+            "recommended_actions": list(dict.fromkeys(a.response for a in group if a.response)),
+            "response_plan": build_plan({a.kind for a in group})})
     return incidents

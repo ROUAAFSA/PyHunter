@@ -4,25 +4,39 @@ from __future__ import annotations
 import re
 import struct
 import xml.etree.ElementTree as ET
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from .schema import Event, ParseError, parse_iso
+from .schema import Event, ParseError, parse_iso, parse_tz
 
 MONTHS = {m: i for i, m in enumerate(
     ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], start=1)}
 
 
 # --------------------------------------------------------------------------- PCAP
+DNS_QTYPES = {1: "A", 2: "NS", 5: "CNAME", 6: "SOA", 10: "NULL", 12: "PTR", 15: "MX", 16: "TXT",
+              28: "AAAA", 33: "SRV", 255: "ANY"}
+
+
 def parse_pcap(path: str | Path) -> tuple[list[Event], dict]:
-    """Read a PCAP with scapy: TCP SYN (no ACK) and DNS queries become events."""
+    """Read a PCAP with scapy (IPv4 and IPv6): TCP SYN (no ACK) and DNS queries (UDP or TCP) become events."""
     p = Path(path)
     if not p.exists():
         raise ParseError(f"PCAP not found: {p}")
     if p.stat().st_size == 0:
         raise ParseError(f"PCAP is empty: {p}")
-    from scapy.all import DNSQR, DNS, IP, TCP, UDP, PcapReader  # lazy: scapy import is slow
+    from scapy.all import DNSQR, DNS, IP, IPv6, TCP, UDP, PcapReader  # lazy: scapy import is slow
     from scapy.error import Scapy_Exception
+
+    def dns_event(pkt, ts, ip, i, dport):
+        if DNS not in pkt or DNSQR not in pkt or pkt[DNS].qr != 0:
+            return None
+        q = pkt[DNSQR]
+        raw = q.qname
+        name = raw.decode(errors="replace") if isinstance(raw, bytes) else str(raw)
+        qt = DNS_QTYPES.get(int(q.qtype), str(int(q.qtype)))
+        return Event(ts, "pcap", "dns_query", ip.src, ip.dst, dport, value=name.rstrip(".").lower(),
+                     index=i, qtype=qt)
 
     events: list[Event] = []
     total = 0
@@ -30,26 +44,28 @@ def parse_pcap(path: str | Path) -> tuple[list[Event], dict]:
         with PcapReader(str(p)) as reader:
             for i, pkt in enumerate(reader, start=1):
                 total = i
-                if IP not in pkt:
+                ip = pkt[IP] if IP in pkt else pkt[IPv6] if IPv6 in pkt else None
+                if ip is None:
                     continue
                 ts = datetime.fromtimestamp(float(pkt.time), tz=timezone.utc)
-                ip = pkt[IP]
                 if TCP in pkt:
                     flags = int(pkt[TCP].flags)
                     if flags & 0x02 and not flags & 0x10:  # SYN without ACK
                         events.append(Event(ts, "pcap", "tcp_syn", ip.src, ip.dst,
                                             int(pkt[TCP].dport), index=i))
-                elif UDP in pkt and DNS in pkt and DNSQR in pkt and pkt[DNS].qr == 0:
-                    raw = pkt[DNSQR].qname
-                    name = raw.decode(errors="replace") if isinstance(raw, bytes) else str(raw)
-                    events.append(Event(ts, "pcap", "dns_query", ip.src, ip.dst,
-                                        int(pkt[UDP].dport), value=name.rstrip(".").lower(), index=i))
+                    elif int(pkt[TCP].dport) == 53:  # DNS over TCP (zone transfers, large answers, some tunnels)
+                        ev = dns_event(pkt, ts, ip, i, 53)
+                        if ev:
+                            events.append(ev)
+                elif UDP in pkt:
+                    ev = dns_event(pkt, ts, ip, i, int(pkt[UDP].dport))
+                    if ev:
+                        events.append(ev)
     except (Scapy_Exception, OSError, struct.error) as exc:
         raise ParseError(f"cannot read PCAP {p}: {exc}") from exc
     if total == 0:
         raise ParseError(f"PCAP contains no packets: {p}")
     return events, {"packets": total, "events": len(events)}
-
 
 
 # ------------------------------------------------------------------------ auth.log
@@ -58,31 +74,67 @@ _LINE = re.compile(
     r"(?P<proc>[^\s:\[]+)(?:\[\d+\])?:\s+(?P<msg>.*)$")
 _FAIL = re.compile(r"Failed \S+ for (?:invalid user )?(?P<user>\S+) from (?P<ip>[0-9a-fA-F:.]+) port \d+")
 _OK = re.compile(r"Accepted \S+ for (?P<user>\S+) from (?P<ip>[0-9a-fA-F:.]+) port \d+")
+# Username probing and aborted pre-auth sessions (OpenSSH 7.x-9.x wording; check your own log):
+#   Invalid user admin from 10.0.0.5 port 4444
+#   Connection closed by invalid user admin 10.0.0.5 port 4444 [preauth]
+#   Disconnected from authenticating user root 10.0.0.5 port 4444 [preauth]
+_PROBE = re.compile(
+    r"(?:Invalid user (?P<u1>\S*) from (?P<i1>[0-9a-fA-F:.]+)"
+    r"|(?:Connection closed by|Disconnected from) (?:invalid|authenticating) user (?P<u2>\S*) "
+    r"(?P<i2>[0-9a-fA-F:.]+) port \d+ \[preauth\])")
 
 
-def parse_authlog_lines(lines, year: int) -> tuple[list[Event], dict]:
-    """Parse sshd lines (iterable of str). Malformed lines are counted and skipped."""
+# rsyslog high-precision format (default on recent Debian/Kali): 2026-11-24T10:00:01.123456+01:00 host sshd[1]: ...
+_ISO_LINE = re.compile(
+    r"^(?P<ts>\d{4}-\d\d-\d\d[T ]\d\d:\d\d:\d\d(?:[.,]\d+)?(?:Z|[+-]\d\d:?\d\d)?)\s+(?P<host>\S+)\s+"
+    r"(?P<proc>[^\s:\[]+)(?:\[\d+\])?:\s+(?P<msg>.*)$")
+
+
+def _iso_log_ts(text: str, tz) -> datetime:
+    t = text.replace(",", ".").replace(" ", "T")
+    t = re.sub(r"([+-]\d\d)(\d\d)$", r"\1:\2", t)
+    has_tz = t.endswith("Z") or re.search(r"[+-]\d\d:\d\d$", t) is not None
+    dt = parse_iso(t)
+    return dt if has_tz else dt.replace(tzinfo=tz).astimezone(timezone.utc)
+
+
+def parse_authlog_lines(lines, year: int, tz=timezone.utc) -> tuple[list[Event], dict]:
+    """Parse sshd lines (iterable of str). Both syslog timestamp styles are accepted.
+
+    Classic lines ('Nov 24 10:00:01') have no year and no zone: `year` and `tz` (the log host's
+    UTC offset) complete them. ISO lines carry both. Malformed lines are counted and skipped.
+    """
     events: list[Event] = []
     malformed = 0
     total = 0
+    prev_month = 0
     for n, raw in enumerate(lines, start=1):
         line = raw.rstrip("\n")
         if not line.strip():
             continue
         total += 1
-        m = _LINE.match(line)
-        if not m or m["mon"] not in MONTHS:
-            malformed += 1
-            continue
-        if m["proc"] != "sshd":
-            continue
         try:
-            hh, mm, ss = (int(x) for x in m["time"].split(":"))
-            ts = datetime(year, MONTHS[m["mon"]], int(m["day"]), hh, mm, ss, tzinfo=timezone.utc)
+            m = _LINE.match(line)
+            if m and m["mon"] in MONTHS:
+                hh, mm, ss = (int(x) for x in m["time"].split(":"))
+                if MONTHS[m["mon"]] < prev_month:  # Dec -> Jan: the log crossed New Year
+                    year += 1
+                prev_month = MONTHS[m["mon"]]
+                ts = datetime(year, MONTHS[m["mon"]], int(m["day"]), hh, mm, ss,
+                              tzinfo=tz).astimezone(timezone.utc)
+                proc, msg = m["proc"], m["msg"]
+            else:
+                iso = _ISO_LINE.match(line)
+                if not iso:
+                    malformed += 1
+                    continue
+                ts = _iso_log_ts(iso["ts"], tz)
+                proc, msg = iso["proc"], iso["msg"]
         except ValueError:
             malformed += 1
             continue
-        msg = m["msg"]
+        if proc != "sshd":
+            continue
         f = _FAIL.search(msg)
         if f:
             events.append(Event(ts, "auth.log", "auth_failure", f["ip"], user=f["user"], index=n))
@@ -90,18 +142,30 @@ def parse_authlog_lines(lines, year: int) -> tuple[list[Event], dict]:
         o = _OK.search(msg)
         if o:
             events.append(Event(ts, "auth.log", "auth_success", o["ip"], user=o["user"], index=n))
+            continue
+        pr = _PROBE.search(msg)
+        if pr:
+            events.append(Event(ts, "auth.log", "auth_probe", pr["i1"] or pr["i2"],
+                                user=pr["u1"] or pr["u2"] or None, index=n))
     return events, {"lines": total, "malformed": malformed, "events": len(events)}
 
 
-def parse_authlog(path: str | Path, year: int | None = None) -> tuple[list[Event], dict]:
+def parse_authlog(path: str | Path, year: int | None = None, tz=None) -> tuple[list[Event], dict]:
     p = Path(path)
     if not p.exists():
         raise ParseError(f"log not found: {p}")
-    year = year or datetime.now(timezone.utc).year
+    zone = parse_tz(tz) if not isinstance(tz, timezone) else tz
+    now = datetime.now(timezone.utc)
     with open(p, encoding="utf-8", errors="replace") as fh:
-        events, stats = parse_authlog_lines(fh, year)
+        lines = fh.readlines()
+    events, stats = parse_authlog_lines(lines, year or now.year, zone)
+    if year is None and events and max(e.ts for e in events) > now + timedelta(days=1):
+        # no --year and the log would end in the future: it is last year's log (e.g. December read in January)
+        events, stats = parse_authlog_lines(lines, now.year - 1, zone)
     if stats["lines"] == 0:
         raise ParseError(f"log is empty: {p}")
+    if stats["malformed"] and not events:
+        raise ParseError(f"no readable sshd lines in {p} ({stats['malformed']} lines in an unknown format)")
     return events, stats
 
 

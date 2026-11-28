@@ -11,6 +11,7 @@ from pathlib import Path
 from . import __version__
 from .analyze import analyze
 from .enrich import Enricher, default_cache_path
+from .docs_gen import rules_markdown
 from .report import to_soar, write_report
 from .rules import load_rules
 from .schema import PyHunterError
@@ -98,7 +99,7 @@ def cmd_analyze(a):
         print("warning: VT_API_KEY is not set, so IOCs will not be enriched online "
               "(see the README, section IOC enrichment). Use --offline or --no-enrich to silence this.",
               file=sys.stderr)
-    res = analyze(a.pcap, a.log or [], a.rules, a.year, enr)
+    res = analyze(a.pcap, a.log or [], a.rules, a.year, enr, a.tz)
     d = res.to_dict()
     if a.out:
         Path(a.out).write_text(json.dumps(d, indent=2), encoding="utf-8")
@@ -111,9 +112,27 @@ def cmd_analyze(a):
     return 1 if any(x["severity"] in ("high", "critical") for x in d["alerts"]) else 0
 
 
+def _blindspot_rows(rules):
+    rows = []
+    for r in find_blindspots(rules, None):
+        rows.append({
+            "rule": r["rule_id"], "param": r["param"],
+            "caught": "never detected" if r["never_detected"] else _fmt_unit(r["stealthiest_detected"], r["unit"]),
+            "missed": "-" if r["first_missed"] is None else _fmt_unit(r["first_missed"], r["unit"]),
+            "limit": "n/a" if r["theory"] is None else _fmt_unit(r["theory"], r["unit"], approx=True)})
+    return rows
+
+
 def cmd_report(a):
     d = json.loads(Path(a.input).read_text(encoding="utf-8"))
-    j, h = write_report(d, a.out)
+    quality = None
+    if a.scenarios:
+        rules = load_rules(a.rules)
+        with tempfile.TemporaryDirectory() as tmp:
+            quality = {"overall": evaluate(load_scenarios(a.scenarios, Path(tmp)), rules)["overall"]}
+        if a.blindspots:
+            quality["blindspots"] = _blindspot_rows(rules)
+    j, h = write_report(d, a.out, quality)
     _say(f"Report written: {h} and {j}")
     return 0
 
@@ -125,6 +144,28 @@ def cmd_export(a):
     if a.out:
         Path(a.out).write_text(text, encoding="utf-8")
         _say(f"{len(payload)} SOAR alerts written to {a.out}")
+    else:
+        print(text)
+    return 0
+
+
+def cmd_validate_rules(a):
+    rules = load_rules(a.rules)  # raises RuleError (exit 2) on the first problem
+    _say(f"OK: {len(rules)} rules valid: " + ", ".join(r["id"] for r in rules), "green")
+    return 0
+
+
+def cmd_rules_doc(a):
+    rules = load_rules(a.rules)
+    overall = None
+    if a.scenarios:
+        with tempfile.TemporaryDirectory() as tmp:
+            overall = evaluate(load_scenarios(a.scenarios, Path(tmp)), rules)["overall"]
+    text = rules_markdown(rules, overall)
+    if a.out:
+        Path(a.out).parent.mkdir(parents=True, exist_ok=True)
+        Path(a.out).write_text(text, encoding="utf-8")
+        _say(f"Rules documentation written to {a.out}")
     else:
         print(text)
     return 0
@@ -273,6 +314,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--log", action="append", help="auth.log or EVTX file (repeatable)")
     s.add_argument("--rules", help="rule file or directory (default: rules/)")
     s.add_argument("--year", type=int, help="year of auth.log timestamps (default: current)")
+    s.add_argument("--tz", help="UTC offset of the auth.log host, e.g. +01:00 (default: UTC; ISO timestamps carry their own)")
     s.add_argument("--offline", action="store_true", help="use the IOC cache only, no network")
     s.add_argument("--no-enrich", action="store_true", help="skip IOC enrichment")
     s.add_argument("--cache", help="IOC cache file (default: ~/.pyhunter/vt_cache.json)")
@@ -283,7 +325,20 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("report", help="write the HTML and JSON report from an analysis file")
     s.add_argument("--input", required=True)
     s.add_argument("--out", required=True)
+    s.add_argument("--scenarios", help="also measure rule quality on these scenarios and add it to the report")
+    s.add_argument("--blindspots", action="store_true", help="with --scenarios: add the blind-spot sweep (slower)")
+    s.add_argument("--rules")
     s.set_defaults(func=cmd_report)
+
+    s = sub.add_parser("validate-rules", help="check a rule file or directory (default: rules/)")
+    s.add_argument("--rules")
+    s.set_defaults(func=cmd_validate_rules)
+
+    s = sub.add_parser("rules-doc", help="write the detection-rules documentation (Markdown) from the YAML")
+    s.add_argument("--rules")
+    s.add_argument("--scenarios", help="add measured precision and recall per rule")
+    s.add_argument("--out", help="output file (default: print)")
+    s.set_defaults(func=cmd_rules_doc)
 
     s = sub.add_parser("export", help="export alerts for the SOAR playbook (Project 3)")
     s.add_argument("--input", required=True)

@@ -75,9 +75,9 @@ class _Sim:
         self.pcap.append((t, {"kind": "syn", "src": src, "dst": dst, "port": port,
                               "sport": self.rng.randint(1024, 65535)}, label))
 
-    def add_dns(self, t, src, name, label=None):
+    def add_dns(self, t, src, name, label=None, qtype="A"):
         self.pcap.append((t, {"kind": "dns", "src": src, "dst": self.dns_server, "name": name,
-                              "sport": self.rng.randint(1024, 65535)}, label))
+                              "sport": self.rng.randint(1024, 65535), "qtype": qtype}, label))
 
     def add_auth(self, t, ok: bool, user, ip, label=None):
         t = t.replace(microsecond=0)
@@ -251,6 +251,17 @@ class _Sim:
                 while t < b:
                     self.add_syn(t, h, dst, port)
                     t += timedelta(seconds=every * (1 + self.rng.uniform(-jit, jit)))
+        for _ in range(int(bg.get("txt_lookups", 0))):  # mail servers checking SPF/DKIM: short TXT names
+            h = host()
+            t = when(30)
+            for _ in range(self.rng.randint(3, 12)):
+                self.add_dns(t, h, f"{self.rng.choice(WORDS)}.{self.rng.choice(TLDS)}", qtype="TXT")
+                t += timedelta(seconds=self.rng.uniform(0.5, 3))
+        for _ in range(int(bg.get("admin_sweeps", 0))):  # authorized admin tool probing SMB across a subnet
+            h = host()
+            t = when(60)
+            for i in range(self.rng.randint(12, 25)):
+                self.add_syn(t + timedelta(seconds=i), h, f"10.0.1.{i + 1}", 445)
         for _ in range(int(bg.get("cron_noise", 0))):  # unrelated syslog lines
             t = when().replace(microsecond=0)
             self.auth.append((t, f"{MONTHS[t.month - 1]} {t.day:2d} {t.strftime('%H:%M:%S')} "
@@ -266,7 +277,7 @@ def _write_pcap(records, path: Path):
             pkt = Ether() / IP(src=d["src"], dst=d["dst"]) / TCP(sport=d["sport"], dport=d["port"], flags="S")
         else:
             pkt = Ether() / IP(src=d["src"], dst=d["dst"]) / UDP(sport=d["sport"], dport=53) / DNS(
-                rd=1, qd=DNSQR(qname=d["name"]))
+                rd=1, qd=DNSQR(qname=d["name"], qtype=d.get("qtype", "A")))
         pkt.time = t.timestamp()
         pkts.append(pkt)
     wrpcap(str(path), pkts)

@@ -4,7 +4,7 @@ from __future__ import annotations
 import hashlib
 import re
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -44,6 +44,17 @@ def parse_iso(text: str) -> datetime:
     return dt.astimezone(timezone.utc)
 
 
+def parse_tz(text: Any) -> timezone:
+    """'UTC', '+01:00', '-0500' or '+1' into a fixed-offset timezone (None means UTC)."""
+    if text is None or str(text).strip().upper() in ("", "UTC", "Z", "GMT"):
+        return timezone.utc
+    m = re.fullmatch(r"([+-])(\d{1,2})(?::?(\d\d))?", str(text).strip())
+    if not m:
+        raise PyHunterError(f"invalid timezone offset {text!r}: use UTC, +01:00 or -05:00")
+    delta = timedelta(hours=int(m.group(2)), minutes=int(m.group(3) or 0))
+    return timezone(-delta if m.group(1) == "-" else delta)
+
+
 def to_iso(dt: datetime) -> str:
     return dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
@@ -62,7 +73,7 @@ class Event:
 
     ts: datetime
     source: str  # pcap | auth.log | evtx
-    event_type: str  # tcp_syn | dns_query | auth_failure | auth_success
+    event_type: str  # tcp_syn | dns_query | auth_failure | auth_success | auth_probe
     src_ip: str | None = None
     dst_ip: str | None = None
     dst_port: int | None = None
@@ -70,6 +81,7 @@ class Event:
     value: str | None = None  # DNS name
     logon_type: int | None = None  # EVTX only (10 = RDP)
     index: int = 0  # packet number, log line number or EVTX record id
+    qtype: str | None = None  # DNS query type (A, TXT, NULL...), pcap only
 
     @property
     def ref(self) -> str:
@@ -86,6 +98,7 @@ class Event:
             "user": self.user,
             "value": self.value,
             "logon_type": self.logon_type,
+            "qtype": self.qtype,
             "ref": self.ref,
         }
         return {k: v for k, v in d.items() if v is not None}

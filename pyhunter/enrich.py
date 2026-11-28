@@ -10,6 +10,7 @@ import json
 import os
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 from typing import Callable
@@ -28,7 +29,7 @@ class NotFoundError(Exception):
 
 
 def _vt_fetch(kind: str, value: str, api_key: str, timeout: float) -> dict:
-    req = urllib.request.Request(VT_URL.format(kind=kind, value=value), headers={"x-apikey": api_key})
+    req = urllib.request.Request(VT_URL.format(kind=kind, value=urllib.parse.quote(value, safe="")), headers={"x-apikey": api_key})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310 (fixed https host)
             body = json.load(resp)
@@ -44,11 +45,13 @@ def _vt_fetch(kind: str, value: str, api_key: str, timeout: float) -> dict:
 class Enricher:
     def __init__(self, cache_path: str | Path | None = None, offline: bool = False,
                  api_key: str | None = None, fetcher: Callable[[str, str], dict] | None = None,
-                 timeout: float = 10.0, retries: int = 1, min_interval: float | None = None):
+                 timeout: float = 10.0, retries: int = 1, min_interval: float | None = None,
+                 ttl: float = 86400.0):
         self.cache_path = Path(cache_path) if cache_path else default_cache_path()
         self.offline = offline
         self.api_key = api_key if api_key is not None else os.environ.get("VT_API_KEY")
         self.timeout, self.retries = timeout, retries
+        self.ttl = ttl  # seconds a cached answer is trusted before VirusTotal is asked again
         self._fetcher = fetcher
         # The free VirusTotal key allows 4 requests per minute: one request every 15 s.
         self.min_interval = (15.0 if fetcher is None else 0.0) if min_interval is None else min_interval
@@ -94,6 +97,11 @@ class Enricher:
                 return res
         key = f"{ioc_type}:{value}"
         cached = self.cache.get(key)
+        if cached and not self.offline and time.time() - cached.get("fetched_at", 0) <= self.ttl:
+            # cache first: no request, no 15 s throttle, no quota used
+            res.update(status="cached", malicious=cached["malicious"], suspicious=cached["suspicious"],
+                       note=cached.get("note", "fresh local cache"))
+            return res
         if not self.offline:
             kind = "ip_addresses" if ioc_type == "ip" else "domains"
             last_err = ""
@@ -126,7 +134,8 @@ class Enricher:
         else:
             res["note"] = "offline mode"
         if cached:
-            res.update(status="cached", malicious=cached["malicious"], suspicious=cached["suspicious"])
+            res.update(status="cached", malicious=cached["malicious"], suspicious=cached["suspicious"],
+                       note=(res["note"] + "; " + cached["note"]) if cached.get("note") else res["note"])
         return res
 
 
@@ -134,7 +143,7 @@ def extract_iocs(alerts: list[Alert]) -> list[tuple[str, str]]:
     """Attacker IPs and queried domains from the alerts, without duplicates."""
     seen: dict[tuple[str, str], None] = {}
     for a in alerts:
-        if a.src_ip and a.kind != "dns_tunnel":
+        if a.src_ip and not a.kind.startswith("dns"):
             seen[("ip", a.src_ip)] = None
         for d in a.details.get("domains", []):
             seen[("domain", d)] = None

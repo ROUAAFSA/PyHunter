@@ -10,10 +10,10 @@ Step "1. Simulate a noisy attack (labeled PCAP, auth.log, EVTX export, ground tr
 python -m pyhunter simulate scenarios/sc01_full_attack_low.yaml --out "$Out/low"
 
 Step "2. Analyze: one incident timeline with evidence, Kill Chain, ATT&CK, NIST"
-python -m pyhunter analyze --pcap "$Out/low/capture.pcap" --log "$Out/low/auth.log" --log "$Out/low/security.xml" --year 2026 --offline --out "$Out/analysis.json"
+python -m pyhunter analyze --pcap "$Out/low/capture.pcap" --log "$Out/low/auth.log" --log "$Out/low/security.xml" --year 2026 --offline --cache samples/vt_cache_demo.json --out "$Out/analysis.json"
 
 Step "3. Write the HTML and JSON report, and the SOAR export"
-python -m pyhunter report --input "$Out/analysis.json" --out "$Out/report"
+python -m pyhunter report --input "$Out/analysis.json" --out "$Out/report" --scenarios scenarios
 python -m pyhunter export --input "$Out/analysis.json" --format soar --out "$Out/soar_alerts.json"
 
 Step "4. Break it: score every rule on low, medium and high stealth attackers + a benign day"

@@ -224,6 +224,9 @@ class Session:
         if any(Path(lg).suffix == ".log" for lg in logs or []):
             year = self.ui.text("Year of the auth.log timestamps (the log has none)", default=year)
             argv += ["--year", year]
+            tz = self.ui.text("UTC offset of the machine that wrote the log, e.g. +01:00 (empty = UTC)", default="")
+            if tz and tz.strip():
+                argv += ["--tz", tz.strip()]
         code = self.run(argv)
         if Path(out).exists():
             self.last_analysis = out

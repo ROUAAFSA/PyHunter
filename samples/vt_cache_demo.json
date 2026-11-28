@@ -1,0 +1,44 @@
+{
+  "domain:example.net": {
+    "malicious": 0,
+    "suspicious": 0,
+    "harmless": 60,
+    "fetched_at": 2111225021,
+    "note": "SYNTHETIC demo value, not a real VirusTotal answer"
+  },
+  "domain:httkeukzonffsv.net": {
+    "malicious": 9,
+    "suspicious": 2,
+    "harmless": 1,
+    "fetched_at": 2111225021,
+    "note": "SYNTHETIC demo value, not a real VirusTotal answer"
+  },
+  "domain:kzgpwkaozzsj.info": {
+    "malicious": 9,
+    "suspicious": 2,
+    "harmless": 1,
+    "fetched_at": 2111225021,
+    "note": "SYNTHETIC demo value, not a real VirusTotal answer"
+  },
+  "domain:pbwsavjkgt.info": {
+    "malicious": 9,
+    "suspicious": 2,
+    "harmless": 1,
+    "fetched_at": 2111225021,
+    "note": "SYNTHETIC demo value, not a real VirusTotal answer"
+  },
+  "domain:uthgfadcuzax.net": {
+    "malicious": 9,
+    "suspicious": 2,
+    "harmless": 1,
+    "fetched_at": 2111225021,
+    "note": "SYNTHETIC demo value, not a real VirusTotal answer"
+  },
+  "domain:wielsrqarlmvm.net": {
+    "malicious": 9,
+    "suspicious": 2,
+    "harmless": 1,
+    "fetched_at": 2111225021,
+    "note": "SYNTHETIC demo value, not a real VirusTotal answer"
+  }
+}

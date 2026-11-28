@@ -1,0 +1,6 @@
+# Busy benign day: more users, more noise, periodic services, TXT lookups and an authorized admin sweep.
+# Measures false positives with a larger sample than sc04 (and shows where SCAN-002 cannot tell an admin tool from an attacker).
+id: SC-05-benign-heavy
+seed: 55
+duration: 7200
+background: {users_mistyping: 30, windows_logons: 60, normal_dns: 900, cdn_noise: 60, web_traffic: 1500, cron_noise: 120, keepalive: 6, txt_lookups: 8, admin_sweeps: 2}

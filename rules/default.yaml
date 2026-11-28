@@ -17,6 +17,23 @@
   response: Block the source at the firewall and review exposed services on the target.
   blind_spots: Slow scans below 2 distinct ports per second evade the 10s window.
 
+- id: SCAN-002
+  title: Service sweep (one service, many hosts)
+  kind: horizontal_scan
+  detector: distinct
+  event_type: tcp_syn
+  source: pcap
+  filter: {dst_port: [22, 23, 135, 139, 445, 3389, 5985]}   # lateral-movement services only, to avoid web-browsing noise
+  group_by: src_ip
+  distinct: dst_ip
+  threshold: 10
+  window: 30s
+  severity: medium
+  attack: T1046
+  kill_chain: reconnaissance
+  response: Identify the scanning host, check whether it is an authorized admin tool, otherwise isolate it.
+  blind_spots: Sweeps slower than about 1 host per 3 seconds; services outside the listed ports; admin tools (vulnerability scanners) will match.
+
 - id: BF-001
   title: SSH brute force
   kind: ssh_bruteforce
@@ -32,13 +49,28 @@
   response: Block the source IP, lock targeted accounts, enforce key-based authentication.
   blind_spots: Low-and-slow attacks under 10 failures per minute evade this rule.
 
+- id: BF-003
+  title: SSH username probing
+  kind: ssh_probe
+  detector: count
+  event_type: auth_probe
+  source: auth.log
+  group_by: src_ip
+  threshold: 15
+  window: 60s
+  severity: medium
+  attack: T1110
+  kill_chain: reconnaissance
+  response: Block the source IP; check which of the probed usernames exist and whether any logged in.
+  blind_spots: Slow probing; needs OpenSSH messages 'Invalid user' or '[preauth]' (wording differs by version); aborted legitimate sessions also match.
+
 - id: BF-002
   title: RDP brute force (EVTX)
   kind: rdp_bruteforce
   detector: count
   event_type: auth_failure
   source: evtx
-  filter: {logon_type: 10}
+  filter: {logon_type: [3, 10]}              # with NLA on (default) failed RDP logons are logged as type 3, with NLA off as type 10
   group_by: src_ip
   threshold: 10
   window: 60s
@@ -46,7 +78,7 @@
   attack: T1110
   kill_chain: exploitation
   response: Block the source IP, enable account lockout and Network Level Authentication.
-  blind_spots: Slow attacks under 10 failed logons per minute; needs the Security log.
+  blind_spots: Slow attacks under 10 failed logons per minute; needs the Security log; type 3 also matches SMB logon failures, so confirm with RDP-NET-001 (port 3389).
 
 - id: RDP-NET-001
   title: RDP connection flood (PCAP)
@@ -67,12 +99,13 @@
 - id: DNS-001
   title: High-entropy DNS queries
   kind: dns_tunnel
-  detector: count
+  detector: distinct
   event_type: dns_query
   source: pcap
   entropy: {min: 3.6, min_len: 16}
   exclude_suffixes: [cloudfront.net, akamaiedge.net]   # CDN hostnames look random but are legitimate
   group_by: src_ip
+  distinct: value                            # 5 different names, not the same name asked 5 times
   threshold: 5
   window: 60s
   severity: high
@@ -80,6 +113,24 @@
   kill_chain: command-and-control
   response: Sinkhole the domain, isolate the querying host, inspect it for implants.
   blind_spots: Slow tunnels under 5 queries per minute; CDN hostnames can raise entropy.
+
+- id: DNS-002
+  title: DNS TXT/NULL tunnel (long names)
+  kind: dns_txt
+  detector: distinct
+  event_type: dns_query
+  source: pcap
+  filter: {qtype: [TXT, "NULL"]}             # tunnels (iodine, dnscat2) use TXT/NULL records; NULL must be quoted (bare NULL is YAML null)
+  min_value_len: 30                          # long names carry encoded data; SPF/DKIM lookups are short
+  group_by: src_ip
+  distinct: value
+  threshold: 10
+  window: 60s
+  severity: high
+  attack: T1071.004
+  kill_chain: command-and-control
+  response: Sinkhole the domain, isolate the querying host, inspect it for implants.
+  blind_spots: Tunnels on A/AAAA/CNAME records (see DNS-001); slow tunnels under 10 names per minute; short names.
 
 - id: COMP-001
   title: Successful login after brute force
@@ -96,12 +147,13 @@
 - id: DGA-001
   title: Algorithmically generated domains (DGA)
   kind: dga
-  detector: count
+  detector: distinct
   event_type: dns_query
   source: pcap
   ngram: {max_score: -5.3, min_len: 10}      # second-level label looks random (bigram model)
   exclude_suffixes: []                        # allowlist: legitimate domains whose name looks random
   group_by: src_ip
+  distinct: value
   threshold: 5
   window: 120s
   severity: high
