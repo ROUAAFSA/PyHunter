@@ -1,0 +1,337 @@
+2026-11-28T13:31:15.184386+00:00 server passwd[1078]: password for 'roua' changed by 'root'
+2026-11-28T13:31:15.203047+00:00 server systemd-logind[1109]: New seat seat0.
+2026-11-28T13:31:15.203050+00:00 server systemd-logind[1109]: Watching system buttons on /dev/input/event0 (Power Button)
+2026-11-28T13:31:15.203053+00:00 server systemd-logind[1109]: Watching system buttons on /dev/input/event1 (AT Translated Set 2 keyboard)
+2026-11-28T13:31:15.180641+00:00 server polkitd[1101]: Loading rules from directory /etc/polkit-1/rules.d
+2026-11-28T13:31:15.182983+00:00 server polkitd[1101]: Loading rules from directory /usr/share/polkit-1/rules.d
+2026-11-28T13:31:15.187671+00:00 server polkitd[1101]: Finished loading, compiling and executing 6 rules
+2026-11-28T13:31:15.188157+00:00 server polkitd[1101]: Acquired the name org.freedesktop.PolicyKit1 on the system bus
+2026-11-28T13:32:24.813969+00:00 server login[1196]: PAM unable to dlopen(pam_lastlog.so): /usr/lib/security/pam_lastlog.so: cannot open shared object file: No such file or directory
+2026-11-28T13:32:24.815660+00:00 server login[1196]: PAM adding faulty module: pam_lastlog.so
+2026-11-28T13:32:26.704824+00:00 server login[1196]: pam_unix(login:session): session opened for user roua(uid=1000) by roua(uid=0)
+2026-11-28T13:32:26.715863+00:00 server systemd-logind[1109]: New session 1 of user roua.
+2026-11-28T13:32:26.745440+00:00 server (systemd): pam_unix(systemd-user:session): session opened for user roua(uid=1000) by roua(uid=0)
+2026-11-28T13:34:38.187007+00:00 server sshd[1541]: Server listening on 0.0.0.0 port 22.
+2026-11-28T13:34:38.187295+00:00 server sshd[1541]: Server listening on :: port 22.
+2026-11-28T13:34:43.242218+00:00 server sshd[1543]: Accepted password for roua from 192.168.79.1 port 52118 ssh2
+2026-11-28T13:34:43.242717+00:00 server sshd[1543]: pam_unix(sshd:session): session opened for user roua(uid=1000) by roua(uid=0)
+2026-11-28T13:34:43.245773+00:00 server systemd-logind[1109]: New session 3 of user roua.
+2026-11-28T13:35:01.175287+00:00 server CRON[1611]: pam_unix(cron:session): session opened for user root(uid=0) by root(uid=0)
+2026-11-28T13:35:01.179318+00:00 server CRON[1611]: pam_unix(cron:session): session closed for user root
+2026-11-28T13:35:55.588148+00:00 server sudo:     roua : TTY=pts/0 ; PWD=/home/roua ; USER=root ; COMMAND=/usr/bin/tcpdump -i ens33 -w /home/roua/lab.pcap host 192.168.79.128
+2026-11-28T13:35:55.589528+00:00 server sudo: pam_unix(sudo:session): session opened for user root(uid=0) by roua(uid=1000)
+2026-11-28T13:37:36.923937+00:00 server sshd[1629]: Invalid user labuser from 192.168.79.128 port 52644
+2026-11-28T13:37:36.925774+00:00 server sshd[1629]: Received disconnect from 192.168.79.128 port 52644:11: Bye Bye [preauth]
+2026-11-28T13:37:36.925924+00:00 server sshd[1629]: Disconnected from invalid user labuser 192.168.79.128 port 52644 [preauth]
+2026-11-28T13:37:37.197520+00:00 server sshd[1631]: Invalid user labuser from 192.168.79.128 port 52656
+2026-11-28T13:37:37.200030+00:00 server sshd[1631]: pam_unix(sshd:auth): check pass; user unknown
+2026-11-28T13:37:37.200245+00:00 server sshd[1631]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.168.79.128 
+2026-11-28T13:37:37.201867+00:00 server sshd[1633]: Invalid user labuser from 192.168.79.128 port 52672
+2026-11-28T13:37:37.203726+00:00 server sshd[1633]: pam_unix(sshd:auth): check pass; user unknown
+2026-11-28T13:37:37.203766+00:00 server sshd[1633]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.168.79.128 
+2026-11-28T13:37:37.205820+00:00 server sshd[1634]: Invalid user labuser from 192.168.79.128 port 52680
+2026-11-28T13:37:37.205939+00:00 server sshd[1632]: Invalid user labuser from 192.168.79.128 port 52658
+2026-11-28T13:37:37.207236+00:00 server sshd[1634]: pam_unix(sshd:auth): check pass; user unknown
+2026-11-28T13:37:37.207305+00:00 server sshd[1634]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.168.79.128 
+2026-11-28T13:37:37.208435+00:00 server sshd[1632]: pam_unix(sshd:auth): check pass; user unknown
+2026-11-28T13:37:37.208465+00:00 server sshd[1632]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.168.79.128 
+2026-11-28T13:37:38.796832+00:00 server sshd[1631]: Failed password for invalid user labuser from 192.168.79.128 port 52656 ssh2
+2026-11-28T13:37:38.799705+00:00 server sshd[1633]: Failed password for invalid user labuser from 192.168.79.128 port 52672 ssh2
+2026-11-28T13:37:38.803462+00:00 server sshd[1634]: Failed password for invalid user labuser from 192.168.79.128 port 52680 ssh2
+2026-11-28T13:37:38.804387+00:00 server sshd[1632]: Failed password for invalid user labuser from 192.168.79.128 port 52658 ssh2
+2026-11-28T13:37:39.986057+00:00 server sshd[1631]: pam_unix(sshd:auth): check pass; user unknown
+2026-11-28T13:37:39.995818+00:00 server sshd[1633]: pam_unix(sshd:auth): check pass; user unknown
+2026-11-28T13:37:39.995930+00:00 server sshd[1634]: pam_unix(sshd:auth): check pass; user unknown
+2026-11-28T13:37:39.996254+00:00 server sshd[1632]: pam_unix(sshd:auth): check pass; user unknown
+2026-11-28T13:37:41.522571+00:00 server sshd[1631]: Failed password for invalid user labuser from 192.168.79.128 port 52656 ssh2
+2026-11-28T13:37:41.530377+00:00 server sshd[1634]: Failed password for invalid user labuser from 192.168.79.128 port 52680 ssh2
+2026-11-28T13:37:41.531384+00:00 server sshd[1633]: Failed password for invalid user labuser from 192.168.79.128 port 52672 ssh2
+2026-11-28T13:37:41.531679+00:00 server sshd[1632]: Failed password for invalid user labuser from 192.168.79.128 port 52658 ssh2
+2026-11-28T13:37:42.772846+00:00 server sshd[1631]: pam_unix(sshd:auth): check pass; user unknown
+2026-11-28T13:37:42.782392+00:00 server sshd[1632]: pam_unix(sshd:auth): check pass; user unknown
+2026-11-28T13:37:42.782504+00:00 server sshd[1634]: pam_unix(sshd:auth): check pass; user unknown
+2026-11-28T13:37:42.782818+00:00 server sshd[1633]: pam_unix(sshd:auth): check pass; user unknown
+2026-11-28T13:37:44.720523+00:00 server sshd[1631]: Failed password for invalid user labuser from 192.168.79.128 port 52656 ssh2
+2026-11-28T13:37:44.730037+00:00 server sshd[1632]: Failed password for invalid user labuser from 192.168.79.128 port 52658 ssh2
+2026-11-28T13:37:44.730273+00:00 server sshd[1634]: Failed password for invalid user labuser from 192.168.79.128 port 52680 ssh2
+2026-11-28T13:37:44.730408+00:00 server sshd[1633]: Failed password for invalid user labuser from 192.168.79.128 port 52672 ssh2
+2026-11-28T13:37:45.558978+00:00 server sshd[1631]: pam_unix(sshd:auth): check pass; user unknown
+2026-11-28T13:37:45.569380+00:00 server sshd[1632]: pam_unix(sshd:auth): check pass; user unknown
+2026-11-28T13:37:45.569545+00:00 server sshd[1634]: pam_unix(sshd:auth): check pass; user unknown
+2026-11-28T13:37:45.569690+00:00 server sshd[1633]: pam_unix(sshd:auth): check pass; user unknown
+2026-11-28T13:37:47.587289+00:00 server sshd[1631]: Failed password for invalid user labuser from 192.168.79.128 port 52656 ssh2
+2026-11-28T13:37:47.595490+00:00 server sshd[1634]: Failed password for invalid user labuser from 192.168.79.128 port 52680 ssh2
+2026-11-28T13:37:47.596466+00:00 server sshd[1632]: Failed password for invalid user labuser from 192.168.79.128 port 52658 ssh2
+2026-11-28T13:37:47.597403+00:00 server sshd[1633]: Failed password for invalid user labuser from 192.168.79.128 port 52672 ssh2
+2026-11-28T13:37:48.345269+00:00 server sshd[1631]: Connection closed by invalid user labuser 192.168.79.128 port 52656 [preauth]
+2026-11-28T13:37:48.345959+00:00 server sshd[1631]: PAM 3 more authentication failures; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.168.79.128 
+2026-11-28T13:37:48.346101+00:00 server sshd[1631]: PAM service(sshd) ignoring max retries; 4 > 3
+2026-11-28T13:37:48.354614+00:00 server sshd[1633]: Connection closed by invalid user labuser 192.168.79.128 port 52672 [preauth]
+2026-11-28T13:37:48.355224+00:00 server sshd[1633]: PAM 3 more authentication failures; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.168.79.128 
+2026-11-28T13:37:48.355270+00:00 server sshd[1633]: PAM service(sshd) ignoring max retries; 4 > 3
+2026-11-28T13:37:48.355288+00:00 server sshd[1632]: Connection closed by invalid user labuser 192.168.79.128 port 52658 [preauth]
+2026-11-28T13:37:48.355313+00:00 server sshd[1634]: Connection closed by invalid user labuser 192.168.79.128 port 52680 [preauth]
+2026-11-28T13:37:48.355332+00:00 server sshd[1634]: PAM 3 more authentication failures; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.168.79.128 
+2026-11-28T13:37:48.355350+00:00 server sshd[1634]: PAM service(sshd) ignoring max retries; 4 > 3
+2026-11-28T13:37:48.355574+00:00 server sshd[1632]: PAM 3 more authentication failures; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.168.79.128 
+2026-11-28T13:37:48.355600+00:00 server sshd[1632]: PAM service(sshd) ignoring max retries; 4 > 3
+2026-11-28T13:37:52.870842+00:00 server sshd[1639]: Accepted password for roua from 192.168.79.128 port 36942 ssh2
+2026-11-28T13:37:52.871432+00:00 server sshd[1639]: pam_unix(sshd:session): session opened for user roua(uid=1000) by roua(uid=0)
+2026-11-28T13:37:52.873800+00:00 server systemd-logind[1109]: New session 5 of user roua.
+2026-11-28T13:39:17.555687+00:00 server sshd[1726]: Accepted password for roua from 192.168.79.129 port 36138 ssh2
+2026-11-28T13:39:17.558139+00:00 server sshd[1726]: pam_unix(sshd:session): session opened for user roua(uid=1000) by roua(uid=0)
+2026-11-28T13:39:17.561720+00:00 server systemd-logind[1109]: New session 6 of user roua.
+2026-11-28T13:39:51.309346+00:00 server sudo: pam_unix(sudo:session): session closed for user root
+2026-11-28T13:41:06.504253+00:00 server sshd[1695]: Received disconnect from 192.168.79.128 port 36942:11: disconnected by user
+2026-11-28T13:41:06.504420+00:00 server sshd[1695]: Disconnected from user roua 192.168.79.128 port 36942
+2026-11-28T13:41:06.505006+00:00 server sshd[1639]: pam_unix(sshd:session): session closed for user roua
+2026-11-28T13:41:06.509545+00:00 server sshd[1782]: Received disconnect from 192.168.79.129 port 36138:11: disconnected by user
+2026-11-28T13:41:06.509670+00:00 server sshd[1782]: Disconnected from user roua 192.168.79.129 port 36138
+2026-11-28T13:41:06.511038+00:00 server systemd-logind[1109]: Session 5 logged out. Waiting for processes to exit.
+2026-11-28T13:41:06.511536+00:00 server sshd[1726]: pam_unix(sshd:session): session closed for user roua
+2026-11-28T13:41:06.512031+00:00 server systemd-logind[1109]: Removed session 5.
+2026-11-28T13:41:06.515588+00:00 server systemd-logind[1109]: Session 6 logged out. Waiting for processes to exit.
+2026-11-28T13:41:06.516569+00:00 server systemd-logind[1109]: Removed session 6.
+2026-11-28T13:45:01.186466+00:00 server CRON[1799]: pam_unix(cron:session): session opened for user root(uid=0) by root(uid=0)
+2026-11-28T13:45:01.192634+00:00 server CRON[1799]: pam_unix(cron:session): session closed for user root
+2026-11-28T13:49:11.029346+00:00 server sudo:     roua : TTY=pts/0 ; PWD=/home/roua ; USER=root ; COMMAND=/usr/bin/tcpdump -i ens33 -w /home/roua/lab.pcap host 92.168.79.128
+2026-11-28T13:49:11.030278+00:00 server sudo: pam_unix(sudo:session): session opened for user root(uid=0) by roua(uid=1000)
+2026-11-28T13:49:58.997892+00:00 server sshd[1817]: Received disconnect from 192.168.79.128 port 44868:11: Bye Bye [preauth]
+2026-11-28T13:49:58.997985+00:00 server sshd[1817]: Disconnected from authenticating user roua 192.168.79.128 port 44868 [preauth]
+2026-11-28T13:49:59.283742+00:00 server sshd[1819]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.168.79.128  user=roua
+2026-11-28T13:49:59.290858+00:00 server sshd[1822]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.168.79.128  user=roua
+2026-11-28T13:49:59.291200+00:00 server sshd[1820]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.168.79.128  user=roua
+2026-11-28T13:49:59.292089+00:00 server sshd[1821]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.168.79.128  user=roua
+2026-11-28T13:50:01.078164+00:00 server sshd[1819]: Failed password for roua from 192.168.79.128 port 44884 ssh2
+2026-11-28T13:50:01.082745+00:00 server sshd[1822]: Failed password for roua from 192.168.79.128 port 44900 ssh2
+2026-11-28T13:50:01.083019+00:00 server sshd[1821]: Failed password for roua from 192.168.79.128 port 44892 ssh2
+2026-11-28T13:50:01.083351+00:00 server sshd[1820]: Failed password for roua from 192.168.79.128 port 44898 ssh2
+2026-11-28T13:50:04.090689+00:00 server sshd[1819]: Failed password for roua from 192.168.79.128 port 44884 ssh2
+2026-11-28T13:50:04.095430+00:00 server sshd[1821]: Failed password for roua from 192.168.79.128 port 44892 ssh2
+2026-11-28T13:50:04.104483+00:00 server sshd[1822]: Failed password for roua from 192.168.79.128 port 44900 ssh2
+2026-11-28T13:50:04.104919+00:00 server sshd[1820]: Failed password for roua from 192.168.79.128 port 44898 ssh2
+2026-11-28T13:50:05.996708+00:00 server sshd[1819]: Failed password for roua from 192.168.79.128 port 44884 ssh2
+2026-11-28T13:50:06.006323+00:00 server sshd[1821]: Failed password for roua from 192.168.79.128 port 44892 ssh2
+2026-11-28T13:50:06.015407+00:00 server sshd[1820]: Failed password for roua from 192.168.79.128 port 44898 ssh2
+2026-11-28T13:50:06.025457+00:00 server sshd[1822]: Failed password for roua from 192.168.79.128 port 44900 ssh2
+2026-11-28T13:50:09.676520+00:00 server sshd[1819]: Failed password for roua from 192.168.79.128 port 44884 ssh2
+2026-11-28T13:50:09.685381+00:00 server sshd[1821]: Failed password for roua from 192.168.79.128 port 44892 ssh2
+2026-11-28T13:50:09.696242+00:00 server sshd[1820]: Failed password for roua from 192.168.79.128 port 44898 ssh2
+2026-11-28T13:50:09.704541+00:00 server sshd[1822]: Failed password for roua from 192.168.79.128 port 44900 ssh2
+2026-11-28T13:50:12.694151+00:00 server sshd[1819]: Failed password for roua from 192.168.79.128 port 44884 ssh2
+2026-11-28T13:50:12.700517+00:00 server sshd[1821]: Failed password for roua from 192.168.79.128 port 44892 ssh2
+2026-11-28T13:50:12.711009+00:00 server sshd[1820]: Failed password for roua from 192.168.79.128 port 44898 ssh2
+2026-11-28T13:50:12.721283+00:00 server sshd[1822]: Failed password for roua from 192.168.79.128 port 44900 ssh2
+2026-11-28T13:50:15.529541+00:00 server sshd[1820]: Failed password for roua from 192.168.79.128 port 44898 ssh2
+2026-11-28T13:50:15.538578+00:00 server sshd[1822]: Failed password for roua from 192.168.79.128 port 44900 ssh2
+2026-11-28T13:50:15.646015+00:00 server sshd[1820]: error: maximum authentication attempts exceeded for roua from 192.168.79.128 port 44898 ssh2 [preauth]
+2026-11-28T13:50:15.646230+00:00 server sshd[1820]: Disconnecting authenticating user roua 192.168.79.128 port 44898: Too many authentication failures [preauth]
+2026-11-28T13:50:15.646279+00:00 server sshd[1820]: PAM 5 more authentication failures; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.168.79.128  user=roua
+2026-11-28T13:50:15.646328+00:00 server sshd[1820]: PAM service(sshd) ignoring max retries; 6 > 3
+2026-11-28T13:50:15.656758+00:00 server sshd[1822]: error: maximum authentication attempts exceeded for roua from 192.168.79.128 port 44900 ssh2 [preauth]
+2026-11-28T13:50:15.656873+00:00 server sshd[1822]: Disconnecting authenticating user roua 192.168.79.128 port 44900: Too many authentication failures [preauth]
+2026-11-28T13:50:15.656895+00:00 server sshd[1822]: PAM 5 more authentication failures; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.168.79.128  user=roua
+2026-11-28T13:50:15.656913+00:00 server sshd[1822]: PAM service(sshd) ignoring max retries; 6 > 3
+2026-11-28T13:50:15.706932+00:00 server sshd[1819]: Failed password for roua from 192.168.79.128 port 44884 ssh2
+2026-11-28T13:50:15.715263+00:00 server sshd[1821]: Failed password for roua from 192.168.79.128 port 44892 ssh2
+2026-11-28T13:50:15.715859+00:00 server sshd[1829]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.168.79.128  user=roua
+2026-11-28T13:50:15.717455+00:00 server sshd[1831]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.168.79.128  user=roua
+2026-11-28T13:50:17.259962+00:00 server sshd[1819]: error: maximum authentication attempts exceeded for roua from 192.168.79.128 port 44884 ssh2 [preauth]
+2026-11-28T13:50:17.260176+00:00 server sshd[1819]: Disconnecting authenticating user roua 192.168.79.128 port 44884: Too many authentication failures [preauth]
+2026-11-28T13:50:17.261566+00:00 server sshd[1819]: PAM 5 more authentication failures; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.168.79.128  user=roua
+2026-11-28T13:50:17.261707+00:00 server sshd[1819]: PAM service(sshd) ignoring max retries; 6 > 3
+2026-11-28T13:50:17.269981+00:00 server sshd[1821]: error: maximum authentication attempts exceeded for roua from 192.168.79.128 port 44892 ssh2 [preauth]
+2026-11-28T13:50:17.270037+00:00 server sshd[1821]: Disconnecting authenticating user roua 192.168.79.128 port 44892: Too many authentication failures [preauth]
+2026-11-28T13:50:17.270057+00:00 server sshd[1821]: PAM 5 more authentication failures; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.168.79.128  user=roua
+2026-11-28T13:50:17.270124+00:00 server sshd[1821]: PAM service(sshd) ignoring max retries; 6 > 3
+2026-11-28T13:50:17.323574+00:00 server sshd[1835]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.168.79.128  user=roua
+2026-11-28T13:50:17.327169+00:00 server sshd[1836]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.168.79.128  user=roua
+2026-11-28T13:50:17.372403+00:00 server sshd[1829]: Failed password for roua from 192.168.79.128 port 48530 ssh2
+2026-11-28T13:50:17.373637+00:00 server sshd[1831]: Failed password for roua from 192.168.79.128 port 48546 ssh2
+2026-11-28T13:50:19.587488+00:00 server sshd[1835]: Failed password for roua from 192.168.79.128 port 48558 ssh2
+2026-11-28T13:50:19.590679+00:00 server sshd[1836]: Failed password for roua from 192.168.79.128 port 48566 ssh2
+2026-11-28T13:50:21.052253+00:00 server sshd[1829]: Failed password for roua from 192.168.79.128 port 48530 ssh2
+2026-11-28T13:50:21.060311+00:00 server sshd[1831]: Failed password for roua from 192.168.79.128 port 48546 ssh2
+2026-11-28T13:50:21.934498+00:00 server sshd[1835]: Failed password for roua from 192.168.79.128 port 48558 ssh2
+2026-11-28T13:50:21.942524+00:00 server sshd[1836]: Failed password for roua from 192.168.79.128 port 48566 ssh2
+2026-11-28T13:50:22.229361+00:00 server sshd[1835]: Accepted password for roua from 192.168.79.128 port 48558 ssh2
+2026-11-28T13:50:22.231110+00:00 server sshd[1835]: pam_unix(sshd:session): session opened for user roua(uid=1000) by roua(uid=0)
+2026-11-28T13:50:22.233674+00:00 server systemd-logind[1109]: New session 8 of user roua.
+2026-11-28T13:50:22.234825+00:00 server sshd[1836]: Connection closed by authenticating user roua 192.168.79.128 port 48566 [preauth]
+2026-11-28T13:50:22.234860+00:00 server sshd[1836]: PAM 1 more authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.168.79.128  user=roua
+2026-11-28T13:50:22.250363+00:00 server sshd[1829]: Connection closed by authenticating user roua 192.168.79.128 port 48530 [preauth]
+2026-11-28T13:50:22.250422+00:00 server sshd[1829]: PAM 1 more authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.168.79.128  user=roua
+2026-11-28T13:50:22.260057+00:00 server sshd[1831]: Connection closed by authenticating user roua 192.168.79.128 port 48546 [preauth]
+2026-11-28T13:50:22.262167+00:00 server sshd[1831]: PAM 1 more authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.168.79.128  user=roua
+2026-11-28T13:50:22.516763+00:00 server sshd[1835]: pam_unix(sshd:session): session closed for user roua
+2026-11-28T13:50:22.518160+00:00 server systemd-logind[1109]: Session 8 logged out. Waiting for processes to exit.
+2026-11-28T13:50:22.519665+00:00 server systemd-logind[1109]: Removed session 8.
+2026-11-28T13:50:34.331878+00:00 server sshd[1856]: Accepted password for roua from 192.168.79.128 port 33078 ssh2
+2026-11-28T13:50:34.332381+00:00 server sshd[1856]: pam_unix(sshd:session): session opened for user roua(uid=1000) by roua(uid=0)
+2026-11-28T13:50:34.334793+00:00 server systemd-logind[1109]: New session 9 of user roua.
+2026-11-28T13:50:54.579331+00:00 server sudo: pam_unix(sudo:session): session closed for user root
+2026-11-28T13:52:26.094973+00:00 server sudo:     roua : TTY=pts/0 ; PWD=/home/roua ; USER=root ; COMMAND=/usr/bin/tcpdump -i ens33 -w /home/roua/lab.pcap host 192.168.79.1
+2026-11-28T13:52:26.095178+00:00 server sudo: pam_unix(sudo:session): session opened for user root(uid=0) by roua(uid=1000)
+2026-11-28T13:53:08.330227+00:00 server sshd[1941]: Received disconnect from 192.168.79.128 port 33078:11: disconnected by user
+2026-11-28T13:53:08.330391+00:00 server sshd[1941]: Disconnected from user roua 192.168.79.128 port 33078
+2026-11-28T13:53:08.330652+00:00 server sshd[1856]: pam_unix(sshd:session): session closed for user roua
+2026-11-28T13:53:08.333527+00:00 server systemd-logind[1109]: Session 9 logged out. Waiting for processes to exit.
+2026-11-28T13:53:08.334643+00:00 server systemd-logind[1109]: Removed session 9.
+2026-11-28T13:54:36.158510+00:00 server sudo: pam_unix(sudo:session): session closed for user root
+2026-11-28T13:55:01.197278+00:00 server CRON[1957]: pam_unix(cron:session): session opened for user root(uid=0) by root(uid=0)
+2026-11-28T13:55:01.200269+00:00 server CRON[1957]: pam_unix(cron:session): session closed for user root
+2026-11-28T13:55:13.497381+00:00 server sshd[1963]: Received disconnect from 192.168.79.128 port 52316:11: Bye Bye [preauth]
+2026-11-28T13:55:13.498400+00:00 server sshd[1963]: Disconnected from authenticating user roua 192.168.79.128 port 52316 [preauth]
+2026-11-28T13:55:13.770295+00:00 server sshd[1965]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.168.79.128  user=roua
+2026-11-28T13:55:13.777869+00:00 server sshd[1968]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.168.79.128  user=roua
+2026-11-28T13:55:13.782600+00:00 server sshd[1967]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.168.79.128  user=roua
+2026-11-28T13:55:13.782716+00:00 server sshd[1966]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.168.79.128  user=roua
+2026-11-28T13:55:16.003639+00:00 server sshd[1965]: Failed password for roua from 192.168.79.128 port 52326 ssh2
+2026-11-28T13:55:16.010407+00:00 server sshd[1968]: Failed password for roua from 192.168.79.128 port 52356 ssh2
+2026-11-28T13:55:16.015390+00:00 server sshd[1966]: Failed password for roua from 192.168.79.128 port 52340 ssh2
+2026-11-28T13:55:16.015928+00:00 server sshd[1967]: Failed password for roua from 192.168.79.128 port 52352 ssh2
+2026-11-28T13:55:18.486708+00:00 server sshd[1965]: Failed password for roua from 192.168.79.128 port 52326 ssh2
+2026-11-28T13:55:18.497033+00:00 server sshd[1966]: Failed password for roua from 192.168.79.128 port 52340 ssh2
+2026-11-28T13:55:18.497477+00:00 server sshd[1968]: Failed password for roua from 192.168.79.128 port 52356 ssh2
+2026-11-28T13:55:18.505689+00:00 server sshd[1967]: Failed password for roua from 192.168.79.128 port 52352 ssh2
+2026-11-28T13:55:20.595452+00:00 server sshd[1965]: Failed password for roua from 192.168.79.128 port 52326 ssh2
+2026-11-28T13:55:20.605841+00:00 server sshd[1968]: Failed password for roua from 192.168.79.128 port 52356 ssh2
+2026-11-28T13:55:20.606684+00:00 server sshd[1966]: Failed password for roua from 192.168.79.128 port 52340 ssh2
+2026-11-28T13:55:20.612675+00:00 server sshd[1967]: Failed password for roua from 192.168.79.128 port 52352 ssh2
+2026-11-28T13:55:24.285508+00:00 server sshd[1968]: Failed password for roua from 192.168.79.128 port 52356 ssh2
+2026-11-28T13:55:24.285704+00:00 server sshd[1965]: Failed password for roua from 192.168.79.128 port 52326 ssh2
+2026-11-28T13:55:24.286335+00:00 server sshd[1966]: Failed password for roua from 192.168.79.128 port 52340 ssh2
+2026-11-28T13:55:24.296571+00:00 server sshd[1967]: Failed password for roua from 192.168.79.128 port 52352 ssh2
+2026-11-28T13:55:27.431540+00:00 server sshd[1965]: Failed password for roua from 192.168.79.128 port 52326 ssh2
+2026-11-28T13:55:27.442021+00:00 server sshd[1968]: Failed password for roua from 192.168.79.128 port 52356 ssh2
+2026-11-28T13:55:27.442487+00:00 server sshd[1966]: Failed password for roua from 192.168.79.128 port 52340 ssh2
+2026-11-28T13:55:27.450593+00:00 server sshd[1967]: Failed password for roua from 192.168.79.128 port 52352 ssh2
+2026-11-28T13:55:30.448267+00:00 server sshd[1965]: Failed password for roua from 192.168.79.128 port 52326 ssh2
+2026-11-28T13:55:30.455595+00:00 server sshd[1968]: Failed password for roua from 192.168.79.128 port 52356 ssh2
+2026-11-28T13:55:30.455855+00:00 server sshd[1966]: Failed password for roua from 192.168.79.128 port 52340 ssh2
+2026-11-28T13:55:30.466357+00:00 server sshd[1967]: Failed password for roua from 192.168.79.128 port 52352 ssh2
+2026-11-28T13:55:31.757209+00:00 server sshd[1965]: error: maximum authentication attempts exceeded for roua from 192.168.79.128 port 52326 ssh2 [preauth]
+2026-11-28T13:55:31.758727+00:00 server sshd[1965]: Disconnecting authenticating user roua 192.168.79.128 port 52326: Too many authentication failures [preauth]
+2026-11-28T13:55:31.758950+00:00 server sshd[1965]: PAM 5 more authentication failures; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.168.79.128  user=roua
+2026-11-28T13:55:31.759043+00:00 server sshd[1965]: PAM service(sshd) ignoring max retries; 6 > 3
+2026-11-28T13:55:31.764900+00:00 server sshd[1966]: error: maximum authentication attempts exceeded for roua from 192.168.79.128 port 52340 ssh2 [preauth]
+2026-11-28T13:55:31.764977+00:00 server sshd[1966]: Disconnecting authenticating user roua 192.168.79.128 port 52340: Too many authentication failures [preauth]
+2026-11-28T13:55:31.767248+00:00 server sshd[1968]: error: maximum authentication attempts exceeded for roua from 192.168.79.128 port 52356 ssh2 [preauth]
+2026-11-28T13:55:31.767286+00:00 server sshd[1968]: Disconnecting authenticating user roua 192.168.79.128 port 52356: Too many authentication failures [preauth]
+2026-11-28T13:55:31.767306+00:00 server sshd[1966]: PAM 5 more authentication failures; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.168.79.128  user=roua
+2026-11-28T13:55:31.767324+00:00 server sshd[1966]: PAM service(sshd) ignoring max retries; 6 > 3
+2026-11-28T13:55:31.767338+00:00 server sshd[1968]: PAM 5 more authentication failures; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.168.79.128  user=roua
+2026-11-28T13:55:31.767352+00:00 server sshd[1968]: PAM service(sshd) ignoring max retries; 6 > 3
+2026-11-28T13:55:31.777148+00:00 server sshd[1967]: error: maximum authentication attempts exceeded for roua from 192.168.79.128 port 52352 ssh2 [preauth]
+2026-11-28T13:55:31.777202+00:00 server sshd[1967]: Disconnecting authenticating user roua 192.168.79.128 port 52352: Too many authentication failures [preauth]
+2026-11-28T13:55:31.777222+00:00 server sshd[1967]: PAM 5 more authentication failures; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.168.79.128  user=roua
+2026-11-28T13:55:31.777238+00:00 server sshd[1967]: PAM service(sshd) ignoring max retries; 6 > 3
+2026-11-28T13:55:31.820324+00:00 server sshd[1973]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.168.79.128  user=roua
+2026-11-28T13:55:31.836263+00:00 server sshd[1974]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.168.79.128  user=roua
+2026-11-28T13:55:31.837187+00:00 server sshd[1975]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.168.79.128  user=roua
+2026-11-28T13:55:31.838847+00:00 server sshd[1977]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.168.79.128  user=roua
+2026-11-28T13:55:33.522542+00:00 server sshd[1973]: Failed password for roua from 192.168.79.128 port 33550 ssh2
+2026-11-28T13:55:33.538241+00:00 server sshd[1974]: Failed password for roua from 192.168.79.128 port 33558 ssh2
+2026-11-28T13:55:33.538660+00:00 server sshd[1975]: Failed password for roua from 192.168.79.128 port 33564 ssh2
+2026-11-28T13:55:33.540518+00:00 server sshd[1977]: Failed password for roua from 192.168.79.128 port 33580 ssh2
+2026-11-28T13:55:36.679629+00:00 server sshd[1973]: Failed password for roua from 192.168.79.128 port 33550 ssh2
+2026-11-28T13:55:36.691477+00:00 server sshd[1974]: Failed password for roua from 192.168.79.128 port 33558 ssh2
+2026-11-28T13:55:36.698665+00:00 server sshd[1975]: Failed password for roua from 192.168.79.128 port 33564 ssh2
+2026-11-28T13:55:36.699261+00:00 server sshd[1977]: Failed password for roua from 192.168.79.128 port 33580 ssh2
+2026-11-28T13:55:36.728905+00:00 server sshd[1973]: Accepted password for roua from 192.168.79.128 port 33550 ssh2
+2026-11-28T13:55:36.730349+00:00 server sshd[1973]: pam_unix(sshd:session): session opened for user roua(uid=1000) by roua(uid=0)
+2026-11-28T13:55:36.733437+00:00 server systemd-logind[1109]: New session 11 of user roua.
+2026-11-28T13:55:36.743913+00:00 server sshd[1974]: Connection closed by authenticating user roua 192.168.79.128 port 33558 [preauth]
+2026-11-28T13:55:36.743959+00:00 server sshd[1974]: PAM 1 more authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.168.79.128  user=roua
+2026-11-28T13:55:36.745238+00:00 server sshd[1975]: Connection closed by authenticating user roua 192.168.79.128 port 33564 [preauth]
+2026-11-28T13:55:36.745277+00:00 server sshd[1975]: PAM 1 more authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.168.79.128  user=roua
+2026-11-28T13:55:36.747909+00:00 server sshd[1977]: Connection closed by authenticating user roua 192.168.79.128 port 33580 [preauth]
+2026-11-28T13:55:36.747955+00:00 server sshd[1977]: PAM 1 more authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.168.79.128  user=roua
+2026-11-28T13:55:36.997621+00:00 server sshd[1973]: pam_unix(sshd:session): session closed for user roua
+2026-11-28T13:55:37.000266+00:00 server systemd-logind[1109]: Session 11 logged out. Waiting for processes to exit.
+2026-11-28T13:55:37.001120+00:00 server systemd-logind[1109]: Removed session 11.
+2026-11-28T13:55:37.943784+00:00 server sudo:     roua : TTY=pts/0 ; PWD=/home/roua ; USER=root ; COMMAND=/usr/bin/tcpdump -i ens33 -w /home/roua/lab.pcap host 192.168.79.128
+2026-11-28T13:55:37.944871+00:00 server sudo: pam_unix(sudo:session): session opened for user root(uid=0) by roua(uid=1000)
+2026-11-28T13:55:41.710849+00:00 server sshd[1990]: Connection closed by authenticating user roua 192.168.79.128 port 33586 [preauth]
+2026-11-28T13:55:49.277114+00:00 server sshd[2041]: Received disconnect from 192.168.79.128 port 48394:11: Bye Bye [preauth]
+2026-11-28T13:55:49.277333+00:00 server sshd[2041]: Disconnected from authenticating user roua 192.168.79.128 port 48394 [preauth]
+2026-11-28T13:55:49.554842+00:00 server sshd[2043]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.168.79.128  user=roua
+2026-11-28T13:55:49.559875+00:00 server sshd[2044]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.168.79.128  user=roua
+2026-11-28T13:55:49.562015+00:00 server sshd[2046]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.168.79.128  user=roua
+2026-11-28T13:55:49.562473+00:00 server sshd[2045]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.168.79.128  user=roua
+2026-11-28T13:55:51.727989+00:00 server sshd[2043]: Failed password for roua from 192.168.79.128 port 48406 ssh2
+2026-11-28T13:55:51.732787+00:00 server sshd[2044]: Failed password for roua from 192.168.79.128 port 48408 ssh2
+2026-11-28T13:55:51.735638+00:00 server sshd[2046]: Failed password for roua from 192.168.79.128 port 48432 ssh2
+2026-11-28T13:55:51.736220+00:00 server sshd[2045]: Failed password for roua from 192.168.79.128 port 48426 ssh2
+2026-11-28T13:55:54.743481+00:00 server sshd[2043]: Failed password for roua from 192.168.79.128 port 48406 ssh2
+2026-11-28T13:55:54.751359+00:00 server sshd[2045]: Failed password for roua from 192.168.79.128 port 48426 ssh2
+2026-11-28T13:55:54.751484+00:00 server sshd[2046]: Failed password for roua from 192.168.79.128 port 48432 ssh2
+2026-11-28T13:55:54.753568+00:00 server sshd[2044]: Failed password for roua from 192.168.79.128 port 48408 ssh2
+2026-11-28T13:55:58.226779+00:00 server sshd[2043]: Failed password for roua from 192.168.79.128 port 48406 ssh2
+2026-11-28T13:55:58.236689+00:00 server sshd[2044]: Failed password for roua from 192.168.79.128 port 48408 ssh2
+2026-11-28T13:55:58.238640+00:00 server sshd[2046]: Failed password for roua from 192.168.79.128 port 48432 ssh2
+2026-11-28T13:55:58.238733+00:00 server sshd[2045]: Failed password for roua from 192.168.79.128 port 48426 ssh2
+2026-11-28T13:56:01.578621+00:00 server sshd[2043]: Failed password for roua from 192.168.79.128 port 48406 ssh2
+2026-11-28T13:56:01.588329+00:00 server sshd[2046]: Failed password for roua from 192.168.79.128 port 48432 ssh2
+2026-11-28T13:56:01.588552+00:00 server sshd[2044]: Failed password for roua from 192.168.79.128 port 48408 ssh2
+2026-11-28T13:56:01.589092+00:00 server sshd[2045]: Failed password for roua from 192.168.79.128 port 48426 ssh2
+2026-11-28T13:56:03.927222+00:00 server sshd[2043]: Failed password for roua from 192.168.79.128 port 48406 ssh2
+2026-11-28T13:56:03.936789+00:00 server sshd[2045]: Failed password for roua from 192.168.79.128 port 48426 ssh2
+2026-11-28T13:56:03.937364+00:00 server sshd[2046]: Failed password for roua from 192.168.79.128 port 48432 ssh2
+2026-11-28T13:56:03.937619+00:00 server sshd[2044]: Failed password for roua from 192.168.79.128 port 48408 ssh2
+2026-11-28T13:56:06.169894+00:00 server sshd[2043]: Failed password for roua from 192.168.79.128 port 48406 ssh2
+2026-11-28T13:56:06.177839+00:00 server sshd[2046]: Failed password for roua from 192.168.79.128 port 48432 ssh2
+2026-11-28T13:56:06.178232+00:00 server sshd[2045]: Failed password for roua from 192.168.79.128 port 48426 ssh2
+2026-11-28T13:56:06.178353+00:00 server sshd[2044]: Failed password for roua from 192.168.79.128 port 48408 ssh2
+2026-11-28T13:56:07.535779+00:00 server sshd[2043]: error: maximum authentication attempts exceeded for roua from 192.168.79.128 port 48406 ssh2 [preauth]
+2026-11-28T13:56:07.537229+00:00 server sshd[2043]: Disconnecting authenticating user roua 192.168.79.128 port 48406: Too many authentication failures [preauth]
+2026-11-28T13:56:07.537290+00:00 server sshd[2043]: PAM 5 more authentication failures; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.168.79.128  user=roua
+2026-11-28T13:56:07.537869+00:00 server sshd[2043]: PAM service(sshd) ignoring max retries; 6 > 3
+2026-11-28T13:56:07.545321+00:00 server sshd[2046]: error: maximum authentication attempts exceeded for roua from 192.168.79.128 port 48432 ssh2 [preauth]
+2026-11-28T13:56:07.545480+00:00 server sshd[2044]: error: maximum authentication attempts exceeded for roua from 192.168.79.128 port 48408 ssh2 [preauth]
+2026-11-28T13:56:07.546811+00:00 server sshd[2045]: error: maximum authentication attempts exceeded for roua from 192.168.79.128 port 48426 ssh2 [preauth]
+2026-11-28T13:56:07.546864+00:00 server sshd[2045]: Disconnecting authenticating user roua 192.168.79.128 port 48426: Too many authentication failures [preauth]
+2026-11-28T13:56:07.546907+00:00 server sshd[2044]: Disconnecting authenticating user roua 192.168.79.128 port 48408: Too many authentication failures [preauth]
+2026-11-28T13:56:07.546925+00:00 server sshd[2044]: PAM 5 more authentication failures; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.168.79.128  user=roua
+2026-11-28T13:56:07.546940+00:00 server sshd[2044]: PAM service(sshd) ignoring max retries; 6 > 3
+2026-11-28T13:56:07.546954+00:00 server sshd[2046]: Disconnecting authenticating user roua 192.168.79.128 port 48432: Too many authentication failures [preauth]
+2026-11-28T13:56:07.546970+00:00 server sshd[2046]: PAM 5 more authentication failures; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.168.79.128  user=roua
+2026-11-28T13:56:07.546983+00:00 server sshd[2046]: PAM service(sshd) ignoring max retries; 6 > 3
+2026-11-28T13:56:07.547588+00:00 server sshd[2045]: PAM 5 more authentication failures; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.168.79.128  user=roua
+2026-11-28T13:56:07.547675+00:00 server sshd[2045]: PAM service(sshd) ignoring max retries; 6 > 3
+2026-11-28T13:56:07.606343+00:00 server sshd[2055]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.168.79.128  user=roua
+2026-11-28T13:56:07.607184+00:00 server sshd[2051]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.168.79.128  user=roua
+2026-11-28T13:56:07.610641+00:00 server sshd[2053]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.168.79.128  user=roua
+2026-11-28T13:56:07.611137+00:00 server sshd[2054]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.168.79.128  user=roua
+2026-11-28T13:56:10.252098+00:00 server sshd[2055]: Failed password for roua from 192.168.79.128 port 33346 ssh2
+2026-11-28T13:56:10.252509+00:00 server sshd[2051]: Failed password for roua from 192.168.79.128 port 33310 ssh2
+2026-11-28T13:56:10.255715+00:00 server sshd[2053]: Failed password for roua from 192.168.79.128 port 33320 ssh2
+2026-11-28T13:56:10.256007+00:00 server sshd[2054]: Failed password for roua from 192.168.79.128 port 33336 ssh2
+2026-11-28T13:56:12.934199+00:00 server sshd[2055]: Failed password for roua from 192.168.79.128 port 33346 ssh2
+2026-11-28T13:56:12.934853+00:00 server sshd[2051]: Failed password for roua from 192.168.79.128 port 33310 ssh2
+2026-11-28T13:56:12.940760+00:00 server sshd[2053]: Failed password for roua from 192.168.79.128 port 33320 ssh2
+2026-11-28T13:56:12.941040+00:00 server sshd[2054]: Failed password for roua from 192.168.79.128 port 33336 ssh2
+2026-11-28T13:56:14.147269+00:00 server sshd[2051]: Accepted password for roua from 192.168.79.128 port 33310 ssh2
+2026-11-28T13:56:14.148385+00:00 server sshd[2051]: pam_unix(sshd:session): session opened for user roua(uid=1000) by roua(uid=0)
+2026-11-28T13:56:14.151324+00:00 server systemd-logind[1109]: New session 12 of user roua.
+2026-11-28T13:56:14.152915+00:00 server sshd[2054]: Connection closed by authenticating user roua 192.168.79.128 port 33336 [preauth]
+2026-11-28T13:56:14.152971+00:00 server sshd[2054]: PAM 1 more authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.168.79.128  user=roua
+2026-11-28T13:56:14.153147+00:00 server sshd[2053]: Connection closed by authenticating user roua 192.168.79.128 port 33320 [preauth]
+2026-11-28T13:56:14.153312+00:00 server sshd[2053]: PAM 1 more authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.168.79.128  user=roua
+2026-11-28T13:56:14.202158+00:00 server sshd[2051]: pam_unix(sshd:session): session closed for user roua
+2026-11-28T13:56:14.205351+00:00 server systemd-logind[1109]: Session 12 logged out. Waiting for processes to exit.
+2026-11-28T13:56:14.205930+00:00 server systemd-logind[1109]: Removed session 12.
+2026-11-28T13:56:15.415862+00:00 server sshd[2055]: Failed password for roua from 192.168.79.128 port 33346 ssh2
+2026-11-28T13:56:15.781282+00:00 server sshd[2055]: Connection closed by authenticating user roua 192.168.79.128 port 33346 [preauth]
+2026-11-28T13:56:15.781357+00:00 server sshd[2055]: PAM 2 more authentication failures; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.168.79.128  user=roua
+2026-11-28T13:56:19.496701+00:00 server sshd[2105]: Accepted password for roua from 192.168.79.128 port 38134 ssh2
+2026-11-28T13:56:19.498429+00:00 server sshd[2105]: pam_unix(sshd:session): session opened for user roua(uid=1000) by roua(uid=0)
+2026-11-28T13:56:19.500331+00:00 server systemd-logind[1109]: New session 13 of user roua.
+2026-11-28T13:56:33.127854+00:00 server sshd[2152]: Received disconnect from 192.168.79.128 port 38134:11: disconnected by user
+2026-11-28T13:56:33.127997+00:00 server sshd[2152]: Disconnected from user roua 192.168.79.128 port 38134
+2026-11-28T13:56:33.128327+00:00 server sshd[2105]: pam_unix(sshd:session): session closed for user roua
+2026-11-28T13:56:33.131845+00:00 server systemd-logind[1109]: Session 13 logged out. Waiting for processes to exit.
+2026-11-28T13:56:33.132216+00:00 server systemd-logind[1109]: Removed session 13.
+2026-11-28T13:56:42.448939+00:00 server sudo: pam_unix(sudo:session): session closed for user root
+2026-11-28T13:56:50.815147+00:00 server sudo:     roua : TTY=pts/0 ; PWD=/home/roua ; USER=root ; COMMAND=/usr/bin/cp /var/log/auth.log /home/roua/auth.log
+2026-11-28T13:56:50.815288+00:00 server sudo: pam_unix(sudo:session): session opened for user root(uid=0) by roua(uid=1000)

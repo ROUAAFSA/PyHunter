@@ -1,0 +1,734 @@
+{
+  "tool": "pyhunter",
+  "version": "0.2.0",
+  "generated_at": "2026-11-28T14:07:30Z",
+  "inputs": [
+    {
+      "kind": "pcap",
+      "path": "lab.pcap",
+      "sha256": "0fa368b02781fafc686186e1e12ff34d18069759466083318cbe9b278f171d00",
+      "stats": {
+        "packets": 2645,
+        "events": 1037
+      }
+    },
+    {
+      "kind": "auth.log",
+      "path": "auth.log",
+      "sha256": "1451f6f4fb86dd3a14ffbc5494f783a5313426307c1b0b1612921cfd58c6ecc3",
+      "stats": {
+        "lines": 337,
+        "malformed": 0,
+        "events": 144
+      }
+    }
+  ],
+  "summary": {
+    "events": 1181,
+    "alerts": 10,
+    "incidents": 1,
+    "by_severity": {
+      "high": 4,
+      "critical": 6
+    }
+  },
+  "alerts": [
+    {
+      "rule_id": "BF-001",
+      "title": "SSH brute force",
+      "kind": "ssh_bruteforce",
+      "severity": "high",
+      "attack": "T1110",
+      "kill_chain": "exploitation",
+      "nist_phase": "Detection and Analysis",
+      "src_ip": "192.168.79.128",
+      "target": null,
+      "start": "2026-11-28T13:37:38Z",
+      "end": "2026-11-28T13:37:47Z",
+      "count": 16,
+      "description": "16 auth_failure events from 192.168.79.128 within 60s windows",
+      "response": "Block the source IP, lock targeted accounts, enforce key-based authentication.",
+      "details": {},
+      "evidence_total": 16,
+      "evidence": [
+        "auth.log:38",
+        "auth.log:39",
+        "auth.log:40",
+        "auth.log:41",
+        "auth.log:46",
+        "auth.log:47",
+        "auth.log:48",
+        "auth.log:49",
+        "auth.log:54",
+        "auth.log:55",
+        "auth.log:56",
+        "auth.log:57",
+        "auth.log:62",
+        "auth.log:63",
+        "auth.log:64",
+        "auth.log:65"
+      ]
+    },
+    {
+      "rule_id": "COMP-001",
+      "title": "Successful login after brute force",
+      "kind": "compromise",
+      "severity": "critical",
+      "attack": "T1078",
+      "kill_chain": "exploitation",
+      "nist_phase": "Detection and Analysis",
+      "src_ip": "192.168.79.128",
+      "target": null,
+      "start": "2026-11-28T13:37:52Z",
+      "end": "2026-11-28T13:37:52Z",
+      "count": 1,
+      "description": "Successful login for 'roua' from 192.168.79.128 after BF-001 brute force (16 attempts)",
+      "response": "Treat the account as compromised; isolate the host, reset credentials, collect forensics.",
+      "details": {
+        "user": "roua",
+        "after_rule": "BF-001"
+      },
+      "evidence_total": 1,
+      "evidence": [
+        "auth.log:78"
+      ]
+    },
+    {
+      "rule_id": "BF-001",
+      "title": "SSH brute force",
+      "kind": "ssh_bruteforce",
+      "severity": "high",
+      "attack": "T1110",
+      "kill_chain": "exploitation",
+      "nist_phase": "Detection and Analysis",
+      "src_ip": "192.168.79.128",
+      "target": null,
+      "start": "2026-11-28T13:50:01Z",
+      "end": "2026-11-28T13:50:21Z",
+      "count": 32,
+      "description": "32 auth_failure events from 192.168.79.128 within 60s windows",
+      "response": "Block the source IP, lock targeted accounts, enforce key-based authentication.",
+      "details": {},
+      "evidence_total": 32,
+      "evidence": [
+        "auth.log:105",
+        "auth.log:106",
+        "auth.log:107",
+        "auth.log:108",
+        "auth.log:109",
+        "auth.log:110",
+        "auth.log:111",
+        "auth.log:112",
+        "auth.log:113",
+        "auth.log:114",
+        "auth.log:115",
+        "auth.log:116",
+        "auth.log:117",
+        "auth.log:118",
+        "auth.log:119",
+        "auth.log:120",
+        "auth.log:121",
+        "auth.log:122",
+        "auth.log:123",
+        "auth.log:124",
+        "auth.log:125",
+        "auth.log:126",
+        "auth.log:135",
+        "auth.log:136",
+        "auth.log:149",
+        "auth.log:150",
+        "auth.log:151",
+        "auth.log:152",
+        "auth.log:153",
+        "auth.log:154",
+        "auth.log:155",
+        "auth.log:156"
+      ]
+    },
+    {
+      "rule_id": "COMP-001",
+      "title": "Successful login after brute force",
+      "kind": "compromise",
+      "severity": "critical",
+      "attack": "T1078",
+      "kill_chain": "exploitation",
+      "nist_phase": "Detection and Analysis",
+      "src_ip": "192.168.79.128",
+      "target": null,
+      "start": "2026-11-28T13:50:22Z",
+      "end": "2026-11-28T13:50:22Z",
+      "count": 1,
+      "description": "Successful login for 'roua' from 192.168.79.128 after BF-001 brute force (32 attempts)",
+      "response": "Treat the account as compromised; isolate the host, reset credentials, collect forensics.",
+      "details": {
+        "user": "roua",
+        "after_rule": "BF-001"
+      },
+      "evidence_total": 1,
+      "evidence": [
+        "auth.log:157"
+      ]
+    },
+    {
+      "rule_id": "COMP-001",
+      "title": "Successful login after brute force",
+      "kind": "compromise",
+      "severity": "critical",
+      "attack": "T1078",
+      "kill_chain": "exploitation",
+      "nist_phase": "Detection and Analysis",
+      "src_ip": "192.168.79.128",
+      "target": null,
+      "start": "2026-11-28T13:50:34Z",
+      "end": "2026-11-28T13:50:34Z",
+      "count": 1,
+      "description": "Successful login for 'roua' from 192.168.79.128 after BF-001 brute force (32 attempts)",
+      "response": "Treat the account as compromised; isolate the host, reset credentials, collect forensics.",
+      "details": {
+        "user": "roua",
+        "after_rule": "BF-001"
+      },
+      "evidence_total": 1,
+      "evidence": [
+        "auth.log:169"
+      ]
+    },
+    {
+      "rule_id": "BF-001",
+      "title": "SSH brute force",
+      "kind": "ssh_bruteforce",
+      "severity": "high",
+      "attack": "T1110",
+      "kill_chain": "exploitation",
+      "nist_phase": "Detection and Analysis",
+      "src_ip": "192.168.79.128",
+      "target": null,
+      "start": "2026-11-28T13:55:16Z",
+      "end": "2026-11-28T13:56:15Z",
+      "count": 65,
+      "description": "65 auth_failure events from 192.168.79.128 within 60s windows",
+      "response": "Block the source IP, lock targeted accounts, enforce key-based authentication.",
+      "details": {},
+      "evidence_total": 65,
+      "evidence": [
+        "auth.log:189",
+        "auth.log:190",
+        "auth.log:191",
+        "auth.log:192",
+        "auth.log:193",
+        "auth.log:194",
+        "auth.log:195",
+        "auth.log:196",
+        "auth.log:197",
+        "auth.log:198",
+        "auth.log:199",
+        "auth.log:200",
+        "auth.log:201",
+        "auth.log:202",
+        "auth.log:203",
+        "auth.log:204",
+        "auth.log:205",
+        "auth.log:206",
+        "auth.log:207",
+        "auth.log:208",
+        "auth.log:209",
+        "auth.log:210",
+        "auth.log:211",
+        "auth.log:212",
+        "auth.log:233",
+        "auth.log:234",
+        "auth.log:235",
+        "auth.log:236",
+        "auth.log:237",
+        "auth.log:238",
+        "auth.log:239",
+        "auth.log:240",
+        "auth.log:262",
+        "auth.log:263",
+        "auth.log:264",
+        "auth.log:265",
+        "auth.log:266",
+        "auth.log:267",
+        "auth.log:268",
+        "auth.log:269",
+        "auth.log:270",
+        "auth.log:271",
+        "auth.log:272",
+        "auth.log:273",
+        "auth.log:274",
+        "auth.log:275",
+        "auth.log:276",
+        "auth.log:277",
+        "auth.log:278",
+        "auth.log:279"
+      ]
+    },
+    {
+      "rule_id": "COMP-001",
+      "title": "Successful login after brute force",
+      "kind": "compromise",
+      "severity": "critical",
+      "attack": "T1078",
+      "kill_chain": "exploitation",
+      "nist_phase": "Detection and Analysis",
+      "src_ip": "192.168.79.128",
+      "target": null,
+      "start": "2026-11-28T13:55:36Z",
+      "end": "2026-11-28T13:55:36Z",
+      "count": 1,
+      "description": "Successful login for 'roua' from 192.168.79.128 after BF-001 brute force (32 attempts)",
+      "response": "Treat the account as compromised; isolate the host, reset credentials, collect forensics.",
+      "details": {
+        "user": "roua",
+        "after_rule": "BF-001"
+      },
+      "evidence_total": 1,
+      "evidence": [
+        "auth.log:241"
+      ]
+    },
+    {
+      "rule_id": "SCAN-001",
+      "title": "TCP port scan",
+      "kind": "port_scan",
+      "severity": "high",
+      "attack": "T1046",
+      "kill_chain": "reconnaissance",
+      "nist_phase": "Detection and Analysis",
+      "src_ip": "192.168.79.128",
+      "target": "192.168.79.129",
+      "start": "2026-11-28T13:55:49Z",
+      "end": "2026-11-28T13:55:49Z",
+      "count": 1024,
+      "description": "192.168.79.128 contacted 1024 distinct destination ports (tcp_syn) within 10s windows against 192.168.79.129",
+      "response": "Block the source at the firewall and review exposed services on the target.",
+      "details": {},
+      "evidence_total": 1029,
+      "evidence": [
+        "pcap:9",
+        "pcap:10",
+        "pcap:11",
+        "pcap:12",
+        "pcap:13",
+        "pcap:14",
+        "pcap:15",
+        "pcap:16",
+        "pcap:25",
+        "pcap:26",
+        "pcap:30",
+        "pcap:31",
+        "pcap:32",
+        "pcap:33",
+        "pcap:38",
+        "pcap:39",
+        "pcap:40",
+        "pcap:41",
+        "pcap:42",
+        "pcap:43",
+        "pcap:50",
+        "pcap:51",
+        "pcap:52",
+        "pcap:53",
+        "pcap:54",
+        "pcap:55",
+        "pcap:56",
+        "pcap:57",
+        "pcap:66",
+        "pcap:67",
+        "pcap:70",
+        "pcap:71",
+        "pcap:72",
+        "pcap:76",
+        "pcap:77",
+        "pcap:78",
+        "pcap:79",
+        "pcap:80",
+        "pcap:81",
+        "pcap:82",
+        "pcap:83",
+        "pcap:92",
+        "pcap:93",
+        "pcap:94",
+        "pcap:95",
+        "pcap:96",
+        "pcap:97",
+        "pcap:104",
+        "pcap:106",
+        "pcap:107"
+      ]
+    },
+    {
+      "rule_id": "COMP-001",
+      "title": "Successful login after brute force",
+      "kind": "compromise",
+      "severity": "critical",
+      "attack": "T1078",
+      "kill_chain": "exploitation",
+      "nist_phase": "Detection and Analysis",
+      "src_ip": "192.168.79.128",
+      "target": null,
+      "start": "2026-11-28T13:56:14Z",
+      "end": "2026-11-28T13:56:14Z",
+      "count": 1,
+      "description": "Successful login for 'roua' from 192.168.79.128 after BF-001 brute force (32 attempts)",
+      "response": "Treat the account as compromised; isolate the host, reset credentials, collect forensics.",
+      "details": {
+        "user": "roua",
+        "after_rule": "BF-001"
+      },
+      "evidence_total": 1,
+      "evidence": [
+        "auth.log:314"
+      ]
+    },
+    {
+      "rule_id": "COMP-001",
+      "title": "Successful login after brute force",
+      "kind": "compromise",
+      "severity": "critical",
+      "attack": "T1078",
+      "kill_chain": "exploitation",
+      "nist_phase": "Detection and Analysis",
+      "src_ip": "192.168.79.128",
+      "target": null,
+      "start": "2026-11-28T13:56:19Z",
+      "end": "2026-11-28T13:56:19Z",
+      "count": 1,
+      "description": "Successful login for 'roua' from 192.168.79.128 after BF-001 brute force (65 attempts)",
+      "response": "Treat the account as compromised; isolate the host, reset credentials, collect forensics.",
+      "details": {
+        "user": "roua",
+        "after_rule": "BF-001"
+      },
+      "evidence_total": 1,
+      "evidence": [
+        "auth.log:327"
+      ]
+    }
+  ],
+  "incidents": [
+    {
+      "incident_id": "INC-001",
+      "attacker": "192.168.79.128",
+      "victims": [
+        "192.168.79.129"
+      ],
+      "start": "2026-11-28T13:37:38Z",
+      "end": "2026-11-28T13:56:19Z",
+      "severity": "critical",
+      "kill_chain_stages": [
+        "reconnaissance",
+        "exploitation"
+      ],
+      "complete_chain": false,
+      "steps": [
+        {
+          "time": "2026-11-28T13:37:38Z",
+          "rule_id": "BF-001",
+          "title": "SSH brute force",
+          "kill_chain": "exploitation",
+          "attack": "T1110",
+          "nist_phase": "Detection and Analysis",
+          "severity": "high",
+          "src_ip": "192.168.79.128",
+          "target": null,
+          "description": "16 auth_failure events from 192.168.79.128 within 60s windows",
+          "evidence": [
+            "auth.log:38",
+            "auth.log:39",
+            "auth.log:40",
+            "auth.log:41",
+            "auth.log:46"
+          ],
+          "evidence_total": 16,
+          "response": "Block the source IP, lock targeted accounts, enforce key-based authentication."
+        },
+        {
+          "time": "2026-11-28T13:37:52Z",
+          "rule_id": "COMP-001",
+          "title": "Successful login after brute force",
+          "kill_chain": "exploitation",
+          "attack": "T1078",
+          "nist_phase": "Detection and Analysis",
+          "severity": "critical",
+          "src_ip": "192.168.79.128",
+          "target": null,
+          "description": "Successful login for 'roua' from 192.168.79.128 after BF-001 brute force (16 attempts)",
+          "evidence": [
+            "auth.log:78"
+          ],
+          "evidence_total": 1,
+          "response": "Treat the account as compromised; isolate the host, reset credentials, collect forensics."
+        },
+        {
+          "time": "2026-11-28T13:50:01Z",
+          "rule_id": "BF-001",
+          "title": "SSH brute force",
+          "kill_chain": "exploitation",
+          "attack": "T1110",
+          "nist_phase": "Detection and Analysis",
+          "severity": "high",
+          "src_ip": "192.168.79.128",
+          "target": null,
+          "description": "32 auth_failure events from 192.168.79.128 within 60s windows",
+          "evidence": [
+            "auth.log:105",
+            "auth.log:106",
+            "auth.log:107",
+            "auth.log:108",
+            "auth.log:109"
+          ],
+          "evidence_total": 32,
+          "response": "Block the source IP, lock targeted accounts, enforce key-based authentication."
+        },
+        {
+          "time": "2026-11-28T13:50:22Z",
+          "rule_id": "COMP-001",
+          "title": "Successful login after brute force",
+          "kill_chain": "exploitation",
+          "attack": "T1078",
+          "nist_phase": "Detection and Analysis",
+          "severity": "critical",
+          "src_ip": "192.168.79.128",
+          "target": null,
+          "description": "Successful login for 'roua' from 192.168.79.128 after BF-001 brute force (32 attempts)",
+          "evidence": [
+            "auth.log:157"
+          ],
+          "evidence_total": 1,
+          "response": "Treat the account as compromised; isolate the host, reset credentials, collect forensics."
+        },
+        {
+          "time": "2026-11-28T13:50:34Z",
+          "rule_id": "COMP-001",
+          "title": "Successful login after brute force",
+          "kill_chain": "exploitation",
+          "attack": "T1078",
+          "nist_phase": "Detection and Analysis",
+          "severity": "critical",
+          "src_ip": "192.168.79.128",
+          "target": null,
+          "description": "Successful login for 'roua' from 192.168.79.128 after BF-001 brute force (32 attempts)",
+          "evidence": [
+            "auth.log:169"
+          ],
+          "evidence_total": 1,
+          "response": "Treat the account as compromised; isolate the host, reset credentials, collect forensics."
+        },
+        {
+          "time": "2026-11-28T13:55:16Z",
+          "rule_id": "BF-001",
+          "title": "SSH brute force",
+          "kill_chain": "exploitation",
+          "attack": "T1110",
+          "nist_phase": "Detection and Analysis",
+          "severity": "high",
+          "src_ip": "192.168.79.128",
+          "target": null,
+          "description": "65 auth_failure events from 192.168.79.128 within 60s windows",
+          "evidence": [
+            "auth.log:189",
+            "auth.log:190",
+            "auth.log:191",
+            "auth.log:192",
+            "auth.log:193"
+          ],
+          "evidence_total": 65,
+          "response": "Block the source IP, lock targeted accounts, enforce key-based authentication."
+        },
+        {
+          "time": "2026-11-28T13:55:36Z",
+          "rule_id": "COMP-001",
+          "title": "Successful login after brute force",
+          "kill_chain": "exploitation",
+          "attack": "T1078",
+          "nist_phase": "Detection and Analysis",
+          "severity": "critical",
+          "src_ip": "192.168.79.128",
+          "target": null,
+          "description": "Successful login for 'roua' from 192.168.79.128 after BF-001 brute force (32 attempts)",
+          "evidence": [
+            "auth.log:241"
+          ],
+          "evidence_total": 1,
+          "response": "Treat the account as compromised; isolate the host, reset credentials, collect forensics."
+        },
+        {
+          "time": "2026-11-28T13:55:49Z",
+          "rule_id": "SCAN-001",
+          "title": "TCP port scan",
+          "kill_chain": "reconnaissance",
+          "attack": "T1046",
+          "nist_phase": "Detection and Analysis",
+          "severity": "high",
+          "src_ip": "192.168.79.128",
+          "target": "192.168.79.129",
+          "description": "192.168.79.128 contacted 1024 distinct destination ports (tcp_syn) within 10s windows against 192.168.79.129",
+          "evidence": [
+            "pcap:9",
+            "pcap:10",
+            "pcap:11",
+            "pcap:12",
+            "pcap:13"
+          ],
+          "evidence_total": 1029,
+          "response": "Block the source at the firewall and review exposed services on the target."
+        },
+        {
+          "time": "2026-11-28T13:56:14Z",
+          "rule_id": "COMP-001",
+          "title": "Successful login after brute force",
+          "kill_chain": "exploitation",
+          "attack": "T1078",
+          "nist_phase": "Detection and Analysis",
+          "severity": "critical",
+          "src_ip": "192.168.79.128",
+          "target": null,
+          "description": "Successful login for 'roua' from 192.168.79.128 after BF-001 brute force (32 attempts)",
+          "evidence": [
+            "auth.log:314"
+          ],
+          "evidence_total": 1,
+          "response": "Treat the account as compromised; isolate the host, reset credentials, collect forensics."
+        },
+        {
+          "time": "2026-11-28T13:56:19Z",
+          "rule_id": "COMP-001",
+          "title": "Successful login after brute force",
+          "kill_chain": "exploitation",
+          "attack": "T1078",
+          "nist_phase": "Detection and Analysis",
+          "severity": "critical",
+          "src_ip": "192.168.79.128",
+          "target": null,
+          "description": "Successful login for 'roua' from 192.168.79.128 after BF-001 brute force (65 attempts)",
+          "evidence": [
+            "auth.log:327"
+          ],
+          "evidence_total": 1,
+          "response": "Treat the account as compromised; isolate the host, reset credentials, collect forensics."
+        }
+      ],
+      "narrative": [
+        "2026-11-28T13:37:38Z  16 auth_failure events from 192.168.79.128 within 60s windows [T1110, exploitation]",
+        "2026-11-28T13:37:52Z  Successful login for 'roua' from 192.168.79.128 after BF-001 brute force (16 attempts) [T1078, exploitation]",
+        "2026-11-28T13:50:01Z  32 auth_failure events from 192.168.79.128 within 60s windows [T1110, exploitation]",
+        "2026-11-28T13:50:22Z  Successful login for 'roua' from 192.168.79.128 after BF-001 brute force (32 attempts) [T1078, exploitation]",
+        "2026-11-28T13:50:34Z  Successful login for 'roua' from 192.168.79.128 after BF-001 brute force (32 attempts) [T1078, exploitation]",
+        "2026-11-28T13:55:16Z  65 auth_failure events from 192.168.79.128 within 60s windows [T1110, exploitation]",
+        "2026-11-28T13:55:36Z  Successful login for 'roua' from 192.168.79.128 after BF-001 brute force (32 attempts) [T1078, exploitation]",
+        "2026-11-28T13:55:49Z  192.168.79.128 contacted 1024 distinct destination ports (tcp_syn) within 10s windows against 192.168.79.129 [T1046, reconnaissance]",
+        "2026-11-28T13:56:14Z  Successful login for 'roua' from 192.168.79.128 after BF-001 brute force (32 attempts) [T1078, exploitation]",
+        "2026-11-28T13:56:19Z  Successful login for 'roua' from 192.168.79.128 after BF-001 brute force (65 attempts) [T1078, exploitation]"
+      ],
+      "recommended_actions": [
+        "Block the source IP, lock targeted accounts, enforce key-based authentication.",
+        "Treat the account as compromised; isolate the host, reset credentials, collect forensics.",
+        "Block the source at the firewall and review exposed services on the target."
+      ],
+      "response_plan": {
+        "detection_analysis": [
+          "Keep the original evidence read-only and record the SHA-256 of every PCAP and log (listed in the report).",
+          "Confirm each alert against its evidence references before acting; note false-positive candidates."
+        ],
+        "containment": [
+          "Treat the account as compromised: isolate the host from the network, disable the account, kill its sessions.",
+          "Block the scanning source at the firewall.",
+          "Block the source IP; temporarily lock the targeted accounts."
+        ],
+        "eradication": [
+          "Look for persistence (new accounts, keys, scheduled tasks, services) and remove it; collect memory and disk images first.",
+          "Close or filter the ports the scan found open and that are not needed.",
+          "Disable password authentication for SSH (keys only); remove accounts that should not exist."
+        ],
+        "recovery": [
+          "Rebuild or restore the host from a known-good image; issue new credentials and keys; return to service under heightened monitoring.",
+          "Check that exposed services still behave normally after the filter change.",
+          "Re-enable accounts with new credentials; watch auth.log for the same source for 7 days."
+        ],
+        "post_incident": [
+          "Write the lessons learned: which rule fired first, which missed, how long detection took.",
+          "Re-run `pyhunter test-rules` and `tune` for any rule that missed or raised a false positive."
+        ]
+      }
+    }
+  ],
+  "enrichment": [
+    {
+      "ioc": "192.168.79.128",
+      "type": "ip",
+      "status": "skipped_private",
+      "malicious": null,
+      "suspicious": null,
+      "note": "private address, not sent to VirusTotal"
+    }
+  ],
+  "rules": [
+    {
+      "id": "SCAN-001",
+      "title": "TCP port scan",
+      "attack": "T1046",
+      "blind_spots": "Slow scans below 2 distinct ports per second evade the 10s window."
+    },
+    {
+      "id": "SCAN-002",
+      "title": "Service sweep (one service, many hosts)",
+      "attack": "T1046",
+      "blind_spots": "Sweeps slower than about 1 host per 3 seconds; services outside the listed ports; admin tools (vulnerability scanners) will match."
+    },
+    {
+      "id": "BF-001",
+      "title": "SSH brute force",
+      "attack": "T1110",
+      "blind_spots": "Low-and-slow attacks under 10 failures per minute evade this rule."
+    },
+    {
+      "id": "BF-003",
+      "title": "SSH username probing",
+      "attack": "T1110",
+      "blind_spots": "Slow probing; needs OpenSSH messages 'Invalid user' or '[preauth]' (wording differs by version); aborted legitimate sessions also match."
+    },
+    {
+      "id": "BF-002",
+      "title": "RDP brute force (EVTX)",
+      "attack": "T1110",
+      "blind_spots": "Slow attacks under 10 failed logons per minute; needs the Security log; type 3 also matches SMB logon failures, so confirm with RDP-NET-001 (port 3389)."
+    },
+    {
+      "id": "RDP-NET-001",
+      "title": "RDP connection flood (PCAP)",
+      "attack": "T1110",
+      "blind_spots": "Slow attacks; a single long-lived RDP session produces no SYN flood."
+    },
+    {
+      "id": "DNS-001",
+      "title": "High-entropy DNS queries",
+      "attack": "T1071.004",
+      "blind_spots": "Slow tunnels under 5 queries per minute; CDN hostnames can raise entropy."
+    },
+    {
+      "id": "DNS-002",
+      "title": "DNS TXT/NULL tunnel (long names)",
+      "attack": "T1071.004",
+      "blind_spots": "Tunnels on A/AAAA/CNAME records (see DNS-001); slow tunnels under 10 names per minute; short names."
+    },
+    {
+      "id": "COMP-001",
+      "title": "Successful login after brute force",
+      "attack": "T1078",
+      "blind_spots": "Depends on BF-001 or BF-002 firing first; a missed brute force hides the compromise."
+    },
+    {
+      "id": "DGA-001",
+      "title": "Algorithmically generated domains (DGA)",
+      "attack": "T1568.002",
+      "blind_spots": "Slow DGA below 5 domains per 2 minutes; dictionary-based DGAs look natural; short names."
+    },
+    {
+      "id": "BEACON-001",
+      "title": "Regular beaconing to an external host",
+      "attack": "T1071.001",
+      "blind_spots": "Beacons with jitter above about 40 percent; intervals outside 5s-600s; allowlisted destinations."
+    }
+  ]
+}
